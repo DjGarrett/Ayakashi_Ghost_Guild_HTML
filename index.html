@@ -90,7 +90,6 @@
       50% { background-position: 100% 50%; opacity: 0.9; }
     }
 
-    /* Cuadro izquierdo independiente: Avatar + Estadísticas generales */
     .summon-avatar-aside {
       display: flex;
       flex-direction: column;
@@ -361,7 +360,7 @@
         <canvas id="bgm-spectrum-canvas" width="160" height="22" class="rounded-md bg-black/55 border border-cyan-500/25 shrink-0" aria-hidden="true"></canvas>
       </div>
 
-      <nav class="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      <nav class="mt-3 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
         <button data-tab="summon" class="tab-btn active px-3 py-2.5 rounded-xl font-display text-xs sm:text-sm flex items-center justify-center gap-2">🔮 Invocación</button>
         <button data-tab="market" class="tab-btn px-3 py-2.5 rounded-xl font-display text-xs sm:text-sm flex items-center justify-center gap-2">
           🏪 Mercado <span id="tab-badge-market" class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/40 border border-amber-400/30 text-amber-200 tabular-nums">12:00:00</span>
@@ -375,6 +374,9 @@
         <button data-tab="battle" class="tab-btn px-3 py-2.5 rounded-xl font-display text-xs sm:text-sm flex items-center justify-center gap-2">
           🔥 Batalla <span id="tab-badge-stage" class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/40 border border-rose-400/40 text-rose-200">Fase 1</span>
         </button>
+        <button data-tab="duel" class="tab-btn px-3 py-2.5 rounded-xl font-display text-xs sm:text-sm flex items-center justify-center gap-2">
+          👑 Duelo 100 <span id="tab-badge-duel-wins" class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/40 border border-amber-300/45 text-amber-200">0V</span>
+        </button>
         <button data-tab="guild" class="tab-btn px-3 py-2.5 rounded-xl font-display text-xs sm:text-sm flex items-center justify-center gap-2">
           🏰 Gremio <span id="tab-badge-tower" class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/40 border border-cyan-400/40 text-cyan-200">T1</span>
         </button>
@@ -383,10 +385,9 @@
 
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- INVOCACIÓN: 3 CUADROS INDEPENDIENTES EN ESCRITORIO -->
+    <!-- INVOCACIÓN -->
     <section id="tab-summon" class="tab-panel space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <!-- 1. CUADRO IZQUIERDO: AVATAR + ESTADÍSTICAS GENERALES -->
         <aside class="lg:col-span-3 gold-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div class="summon-avatar-aside w-full">
             <button id="btn-summon-avatar" type="button" title="Cambiar avatar del menú principal" class="summon-avatar-frame">
@@ -438,7 +439,6 @@
           </div>
         </aside>
 
-        <!-- 2. CUADRO CENTRAL: SOLO CÍRCULO DE INVOCACIÓN + PIEDAD -->
         <div class="lg:col-span-4 gold-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between items-center relative overflow-hidden min-h-[340px]">
           <div class="relative w-52 h-52 sm:w-64 sm:h-64 my-auto flex items-center justify-center z-10">
             <svg id="summon-seal-svg" viewBox="0 0 260 260" class="w-full h-full seal-spin opacity-90">
@@ -482,7 +482,6 @@
           </div>
         </div>
 
-        <!-- 3. CUADRO DERECHO: BANNERS + HISTORIAL -->
         <div class="lg:col-span-5 flex flex-col gap-4">
           <div class="gold-panel rounded-2xl p-5">
             <span class="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200">Banner Especial</span>
@@ -525,7 +524,7 @@
       </div>
     </section>
 
-    <!-- MERCADO / RECLUTAMIENTO (ROTA CADA 12H) -->
+    <!-- MERCADO -->
     <section id="tab-market" class="tab-panel hidden space-y-4">
       <div class="gold-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -728,6 +727,80 @@
       </div>
     </section>
 
+    <!-- MODO: DUELO MAZO Nv.100 + ROTACIÓN CADA 3H + RECLAMO -->
+    <section id="tab-duel" class="tab-panel hidden space-y-5">
+      <div class="gold-panel rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] uppercase tracking-widest text-amber-300 font-semibold">Arena de Captura · Rotación Cada 3 Horas · Mazo Nv.100</span>
+            <h2 id="duel-rival-title" class="font-display text-xl sm:text-2xl text-amber-300">Duelo de Maestros</h2>
+            <p id="duel-slot-label" class="text-xs text-indigo-200/75">Ciclo 3h #0 · Derrota las 5 cartas a Nivel 100 para reclamar 1. Victorias: <strong id="duel-wins-count" class="text-emerald-300">0</strong></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="rounded-xl bg-black/50 border border-cyan-400/40 px-3.5 py-1.5 text-right">
+              <div class="text-[9px] uppercase tracking-wider text-cyan-200/75">Próximo mazo (3h)</div>
+              <div id="duel-countdown" class="font-display text-sm font-bold text-cyan-200 tabular-nums">03:00:00</div>
+            </div>
+            <select id="duel-archetype-select" class="px-3 py-1.5 rounded-xl bg-black/55 border border-amber-500/35 text-xs text-amber-200">
+              <option value="mixed">Mazo Equilibrado Nv.100</option>
+              <option value="Divina">Corte Divina (神) Nv.100</option>
+              <option value="Phantom">Horda Phantom (妖) Nv.100</option>
+              <option value="Anima">Pacto Anima (魂) Nv.100</option>
+            </select>
+            <button id="btn-duel-reroll" type="button" class="px-3 py-1.5 rounded-xl bg-amber-950/85 hover:bg-amber-900 border border-amber-400/55 text-xs font-bold text-amber-200">🎲 Nuevo mazo</button>
+            <button id="btn-duel-speed" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-950 border border-cyan-400/50 text-xs font-bold text-cyan-200">1x</button>
+            <button id="btn-duel-cancel" type="button" class="hidden px-4 py-2 rounded-xl bg-black/60 border border-rose-400/50 text-rose-200 text-xs font-bold">Cancelar</button>
+            <button id="btn-duel-start" type="button" class="crimson-btn rounded-xl px-6 py-2.5 text-sm">👑 Iniciar Duelo</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-4 rounded-2xl bg-black/45 border border-rose-500/35 p-4 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="font-display text-rose-200 font-bold">Mazo Rival (Nv.100)</span>
+              <span id="duel-enemy-power" class="text-amber-300 font-bold tabular-nums">ATK 0 · DEF 0</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-black/75 overflow-hidden">
+              <div id="duel-enemy-hp-bar" class="h-full bg-gradient-to-r from-rose-600 to-amber-400 transition-all duration-200" style="width:100%"></div>
+            </div>
+            <div id="duel-enemy-hp-text" class="text-[11px] text-rose-100 tabular-nums text-right">HP 0 / 0</div>
+          </div>
+
+          <div class="lg:col-span-4 rounded-2xl bg-black/45 border border-cyan-500/35 p-4 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="font-display text-cyan-200 font-bold">Tu Mazo</span>
+              <span id="duel-player-power" class="text-cyan-200 font-bold tabular-nums">ATK 0 · DEF 0</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-black/75 overflow-hidden">
+              <div id="duel-player-hp-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-200" style="width:100%"></div>
+            </div>
+            <div id="duel-player-hp-text" class="text-[11px] text-cyan-100 tabular-nums text-right">HP 0 / 0</div>
+          </div>
+
+          <div class="lg:col-span-4 rounded-2xl bg-black/45 border border-amber-500/25 p-3">
+            <div class="text-[10px] uppercase tracking-wider text-amber-300 font-semibold mb-1">Crónica del Duelo</div>
+            <div id="duel-log" class="h-20 overflow-y-auto space-y-1 text-xs pr-1"></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-black/35 border border-rose-500/30 p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-display text-rose-200 uppercase tracking-wider">Formación Rival · 5 Espíritus Nivel 100</span>
+            <span class="text-amber-200/85">Botín al vencer: 1 carta a elegir + 600 ◈ + 250 ⛩</span>
+          </div>
+          <div id="duel-enemy-deck-strip" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4"></div>
+        </div>
+
+        <div class="rounded-2xl bg-black/35 border border-cyan-500/25 p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-display text-cyan-200 uppercase tracking-wider">Tu Formación Activa</span>
+            <span id="duel-claim-status" class="text-emerald-300 font-semibold">Reclamo listo al vencer</span>
+          </div>
+          <div id="duel-player-deck-strip" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- GREMIO -->
     <section id="tab-guild" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -791,6 +864,20 @@
   </div>
 
   <!-- MODALES -->
+  <div id="duel-claim-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="gold-panel rounded-3xl max-w-4xl w-full p-5 sm:p-7 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-semibold">Victoria en Duelo Nv.100</span>
+          <h3 class="font-display text-2xl text-amber-300">Reclama 1 Espíritu del Mazo Rival</h3>
+          <p class="text-xs text-indigo-200/80">La carta se añadirá a tu inventario (Nv.1 inicial, conservando tu progreso si ya la poseías).</p>
+        </div>
+        <button id="btn-close-duel-claim" type="button" class="w-9 h-9 rounded-full bg-black/50 border border-amber-500/30 text-amber-200">✕</button>
+      </div>
+      <div id="duel-claim-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4"></div>
+    </div>
+  </div>
+
   <div id="summon-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
     <div class="gold-panel rounded-3xl max-w-4xl w-full p-5 sm:p-8 max-h-[92vh] overflow-y-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
@@ -852,6 +939,7 @@
     const MAX_CARD_LEVEL = 100;
     const MAX_CARD_ASC = 8;
     const MARKET_ROTATION_MS = 12 * 60 * 60 * 1000;
+    const DUEL_ROTATION_MS = 3 * 60 * 60 * 1000;
     const MARKET_SLOTS = 6;
     const RARITY_STARS = { N: 1, R: 2, SR: 3, SSR: 4, UR: 5 };
     const FACTION_KANJI = { Divina: "神", Phantom: "妖", Anima: "魂" };
@@ -1115,7 +1203,7 @@
       requestAnimationFrame(draw);
     }
 
-    function getZoneForTab(tabName) { return (tabName === "battle" || tabName === "guild") ? "battle" : "menu"; }
+    function getZoneForTab(tabName) { return (tabName === "battle" || tabName === "duel" || tabName === "guild") ? "battle" : "menu"; }
 
     function getBgmCandidates(zone) {
       if (customBgmUrls[zone]) return [customBgmUrls[zone]];
@@ -1246,7 +1334,7 @@
       return {
         points: 5000, seals: 1500, coins: 1000, elixirs: 2,
         pity: 0, pitySeal: 0, pityFree: 0,
-        stage: 1, maxUnlockedStage: 1, clearedStages: [], towerFloor: 1, bossDamageTotal: 0,
+        stage: 1, maxUnlockedStage: 1, clearedStages: [], towerFloor: 1, bossDamageTotal: 0, duelWins: 0,
         soundEnabled: true, sfxVolume: 0.6, bgmEnabled: true, bgmVolume: 0.35, spectrumEnabled: true,
         autoBattle: false, farmRepeat: false, battleCycleLimit: 0, activePreset: 0,
         deckPresets: [["ares_wolf"], [], []],
@@ -1256,6 +1344,7 @@
         lockedIds: [], history: [], claimedQuests: [],
         expeditions: {},
         cardShop: { slot: 0, refreshOffset: 0, boughtIds: [] },
+        duelShop: { slot: 0, refreshOffset: 0 },
         lastSavedAt: null
       };
     }
@@ -1263,6 +1352,7 @@
     let state = loadState();
     let currentOwnFilter = "owned", currentFilterRarity = "all", currentFilterAttr = "all", galleryMode = false;
     let battleTimer = null, battleSpeed = 1, autoBattleRestartTimer = null, cyclesCompletedThisRun = 0;
+    let duelTimer = null, duelSpeed = 1, duelRivalDeck = [], duelClaimReady = false;
 
     function clampInventoryLevels(invMap) {
       if (!invMap || typeof invMap !== "object") return {};
@@ -1287,14 +1377,18 @@
         const shop = parsed.cardShop && typeof parsed.cardShop === "object"
           ? { slot: Number(parsed.cardShop.slot) || 0, refreshOffset: Number(parsed.cardShop.refreshOffset) || 0, boughtIds: Array.isArray(parsed.cardShop.boughtIds) ? parsed.cardShop.boughtIds : [] }
           : def.cardShop;
-        const merged = { ...def, ...parsed, deckPresets: presets, cardShop: shop };
+        const duelShop = parsed.duelShop && typeof parsed.duelShop === "object"
+          ? { slot: Number(parsed.duelShop.slot) || 0, refreshOffset: Number(parsed.duelShop.refreshOffset) || 0 }
+          : def.duelShop;
+        const merged = { ...def, ...parsed, deckPresets: presets, cardShop: shop, duelShop };
         merged.avatarCardId = typeof parsed.avatarCardId === "string" && parsed.avatarCardId ? parsed.avatarCardId : "ares_wolf";
         merged.pitySeal = Number(parsed.pitySeal ?? parsed.pity ?? 0);
         merged.pityFree = Number(parsed.pityFree ?? parsed.pity ?? 0);
+        merged.duelWins = Number(parsed.duelWins || 0);
         merged.clearedStages = Array.isArray(parsed.clearedStages) ? parsed.clearedStages : [];
         merged.expeditions = parsed.expeditions && typeof parsed.expeditions === "object" ? parsed.expeditions : {};
-        merged.bgmVolume = Math.max(0, Math.min(1, Number(merged.bgmVolume ?? 0.35)));
-        merged.sfxVolume = Math.max(0, Math.min(1, Number(merged.sfxVolume ?? 0.6)));
+        merged.bgmVolume = Math.max(0, Math.min(1, Number(parsed.bgmVolume ?? 0.35)));
+        merged.sfxVolume = Math.max(0, Math.min(1, Number(parsed.sfxVolume ?? 0.6)));
         merged.claimedQuests = Array.isArray(parsed.claimedQuests) ? parsed.claimedQuests : [];
         merged.inventory = clampInventoryLevels(merged.inventory);
         return merged;
@@ -1515,6 +1609,313 @@
       else if (inv.level >= cap) { inv.exp = 0; }
       return levelsGained;
     }
+
+    /* ==================== DUELO MAZO NV.100 (ROTACIÓN 3H) + RECLAMO ==================== */
+    function getDuelSlotInfo(now = Date.now()) {
+      const slot = Math.floor(now / DUEL_ROTATION_MS);
+      const nextReset = (slot + 1) * DUEL_ROTATION_MS;
+      const remainingMs = Math.max(0, nextReset - now);
+      return { slot, remainingMs };
+    }
+
+    function syncDuelSlot(forceRebuild = false) {
+      const { slot } = getDuelSlotInfo();
+      if (!state.duelShop || typeof state.duelShop !== "object") {
+        state.duelShop = { slot, refreshOffset: 0 };
+      }
+      let slotChanged = false;
+      if (state.duelShop.slot !== slot) {
+        state.duelShop.slot = slot;
+        state.duelShop.refreshOffset = 0;
+        slotChanged = true;
+        saveState();
+      }
+      const arch = document.getElementById("duel-archetype-select")?.value || "mixed";
+      if (forceRebuild || slotChanged || duelRivalDeck.length !== 5) {
+        duelRivalDeck = buildDuelRivalDeck(arch, slot, state.duelShop.refreshOffset || 0).cards;
+      }
+      return slotChanged;
+    }
+
+    function buildDuelRivalDeck(archetype = "mixed", slot = 0, refreshOffset = 0) {
+      const seed = (slot * 104729) + (refreshOffset * 7919) + archetype.length * 131;
+      const rand = seededRandom(seed);
+      let pool = [...cardDatabase];
+      if (archetype !== "mixed") {
+        const matching = pool.filter((c) => c.attr === archetype);
+        if (matching.length) pool = matching;
+      }
+      const scored = pool.map((c) => ({ card: c, r: rand() })).sort((a, b) => a.r - b.r);
+      const picked = [];
+      for (let i = 0; i < 5; i++) {
+        picked.push(scored[i % scored.length].card);
+      }
+      const titles = {
+        mixed: "Maestro del Grimorio",
+        Divina: "Sumo Sacerdote Divino",
+        Phantom: "Señor de la Horda Phantom",
+        Anima: "Invocador del Pacto Anima"
+      };
+      return {
+        title: `${titles[archetype] || "Maestro"} · Mazo Nv.100`,
+        cards: picked.map((card) => {
+          const entry = { level: 100, asc: 8, exp: 0 };
+          const stats = getCardStats(card, entry);
+          const maxHp = Math.max(12000, Math.round(stats.def * 1.45 + stats.atk * 0.45));
+          return { card, entry, stats, hp: maxHp, maxHp, charge: 0 };
+        })
+      };
+    }
+
+    function getDuelRivalTotals() {
+      let atk = 0, def = 0, hp = 0, maxHp = 0;
+      duelRivalDeck.forEach((slot) => {
+        atk += slot.stats.atk;
+        def += slot.stats.def;
+        hp += Math.max(0, slot.hp);
+        maxHp += slot.maxHp;
+      });
+      return { atk, def, hp, maxHp };
+    }
+
+    function renderDuelTab() {
+      syncDuelSlot(false);
+      const arch = document.getElementById("duel-archetype-select")?.value || "mixed";
+      const titles = {
+        mixed: "Maestro del Grimorio",
+        Divina: "Sumo Sacerdote Divino",
+        Phantom: "Señor de la Horda Phantom",
+        Anima: "Invocador del Pacto Anima"
+      };
+      const { slot, remainingMs } = getDuelSlotInfo();
+      const countdownStr = formatDurationHMS(remainingMs);
+      document.getElementById("duel-countdown").textContent = countdownStr;
+      document.getElementById("duel-rival-title").textContent = `${titles[arch] || "Maestro"} · Mazo Nv.100`;
+      document.getElementById("duel-slot-label").innerHTML =
+        `Ciclo 3h #${slot} (rotación manual #${state.duelShop?.refreshOffset || 0}) · Derrota las 5 cartas a Nivel 100 para reclamar 1. Victorias: <strong id="duel-wins-count" class="text-emerald-300">${state.duelWins || 0}</strong>`;
+      document.getElementById("tab-badge-duel-wins").textContent = `${state.duelWins || 0}V`;
+
+      const enemyTotals = getDuelRivalTotals();
+      const playerTotals = getDeckTotals();
+      const pMaxHp = Math.max(1500, playerTotals.def + 6500);
+
+      document.getElementById("duel-enemy-power").textContent = `ATK ${enemyTotals.atk.toLocaleString()} · DEF ${enemyTotals.def.toLocaleString()}`;
+      document.getElementById("duel-enemy-hp-text").textContent = `HP ${enemyTotals.hp.toLocaleString()} / ${enemyTotals.maxHp.toLocaleString()}`;
+      document.getElementById("duel-enemy-hp-bar").style.width = `${enemyTotals.maxHp ? (enemyTotals.hp / enemyTotals.maxHp) * 100 : 0}%`;
+
+      document.getElementById("duel-player-power").textContent = `ATK ${playerTotals.atk.toLocaleString()} · DEF ${playerTotals.def.toLocaleString()}`;
+      document.getElementById("duel-player-hp-text").textContent = `HP ${pMaxHp.toLocaleString()} / ${pMaxHp.toLocaleString()}`;
+      document.getElementById("duel-player-hp-bar").style.width = "100%";
+
+      const claimStatus = document.getElementById("duel-claim-status");
+      if (claimStatus) {
+        claimStatus.textContent = duelClaimReady ? "¡Victoria! Reclama 1 carta rival" : "Reclamo listo al vencer";
+      }
+
+      const enemyStrip = document.getElementById("duel-enemy-deck-strip");
+      enemyStrip.innerHTML = "";
+      duelRivalDeck.forEach((slotItem) => {
+        const pct = slotItem.maxHp ? Math.max(0, Math.round((slotItem.hp / slotItem.maxHp) * 100)) : 0;
+        const div = document.createElement("div");
+        div.className = `relative rounded-xl overflow-hidden bg-[#0a0814] ${slotItem.hp <= 0 ? "opacity-40 grayscale" : ""}`;
+        div.innerHTML = `
+          ${createCardArtHtml(slotItem.card, slotItem.entry)}
+          <div class="mt-1.5 px-1 space-y-1">
+            <div class="flex justify-between text-[10px] text-rose-200 tabular-nums">
+              <span>NV.100</span>
+              <span>${slotItem.hp <= 0 ? "KO" : `${pct}%`}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-black/75 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-rose-500 to-amber-300" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+        enemyStrip.appendChild(div);
+      });
+
+      const playerStrip = document.getElementById("duel-player-deck-strip");
+      playerStrip.innerHTML = "";
+      const deck = getActiveDeck();
+      for (let i = 0; i < 5; i++) {
+        const id = deck[i];
+        const card = id ? getCardById(id) : null;
+        const inv = id ? getInvEntry(id) : null;
+        const cell = document.createElement("div");
+        if (card && inv?.count) {
+          cell.className = "rounded-xl overflow-hidden bg-[#0a0814]";
+          cell.innerHTML = createCardArtHtml(card, inv);
+        } else {
+          cell.className = "rounded-xl border-2 border-dashed border-cyan-500/25 bg-black/30 aspect-[3/4] flex items-center justify-center text-xs text-cyan-200/40";
+          cell.textContent = "—";
+        }
+        playerStrip.appendChild(cell);
+      }
+    }
+
+    function openDuelClaimModal() {
+      const modal = document.getElementById("duel-claim-modal");
+      const grid = document.getElementById("duel-claim-grid");
+      if (!modal || !grid) return;
+      grid.innerHTML = "";
+      duelRivalDeck.forEach((slotItem) => {
+        const card = slotItem.card;
+        const ownedCount = getInvEntry(card.id).count || 0;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "text-left rounded-xl transition hover:-translate-y-1 flex flex-col gap-2";
+        btn.innerHTML = `
+          ${createCardArtHtml(card, slotItem.entry)}
+          <span class="w-full py-2 rounded-xl gold-btn text-center text-xs">
+            Reclamar ${ownedCount ? `(Tienes ×${ownedCount})` : "(NUEVA)"}
+          </span>
+        `;
+        btn.onclick = () => {
+          if (!duelClaimReady) return;
+          if (!state.inventory[card.id]) {
+            state.inventory[card.id] = { count: 1, level: 1, asc: 0, exp: 0 };
+          } else {
+            state.inventory[card.id].count += 1;
+          }
+          duelClaimReady = false;
+          state.duelShop.refreshOffset = (state.duelShop.refreshOffset || 0) + 1;
+          duelRivalDeck = [];
+          playSfx("summon");
+          burstMysticParticles(30);
+          saveState();
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          renderAll();
+          showToast(`¡Reclamaste a ${card.name} del mazo Nv.100!`, "gold");
+        };
+        grid.appendChild(btn);
+      });
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function stopDuel(msg) {
+      if (duelTimer) clearInterval(duelTimer);
+      duelTimer = null;
+      document.getElementById("btn-duel-cancel").classList.add("hidden");
+      document.getElementById("btn-duel-start").disabled = false;
+      if (msg) showToast(msg, "rose");
+    }
+
+    document.getElementById("btn-close-duel-claim").onclick = () => {
+      const m = document.getElementById("duel-claim-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    };
+
+    document.getElementById("duel-archetype-select").onchange = () => {
+      if (duelTimer) return;
+      duelRivalDeck = [];
+      duelClaimReady = false;
+      syncDuelSlot(true);
+      renderDuelTab();
+    };
+
+    document.getElementById("btn-duel-reroll").onclick = () => {
+      if (duelTimer) return;
+      syncDuelSlot(false);
+      state.duelShop.refreshOffset = (state.duelShop.refreshOffset || 0) + 1;
+      duelClaimReady = false;
+      saveState();
+      syncDuelSlot(true);
+      renderDuelTab();
+      showToast("Nuevo mazo rival Nv.100 generado", "cyan");
+    };
+
+    document.getElementById("btn-duel-speed").onclick = () => {
+      duelSpeed = duelSpeed === 1 ? 2 : 1;
+      document.getElementById("btn-duel-speed").textContent = `${duelSpeed}x`;
+    };
+
+    document.getElementById("btn-duel-cancel").onclick = () => stopDuel("Duelo cancelado");
+
+    document.getElementById("btn-duel-start").onclick = () => {
+      if (duelTimer) return;
+      const deck = getActiveDeck();
+      const activeSlots = deck.map((id, idx) => (getCardById(id) && getInvEntry(id).count ? idx : -1)).filter((i) => i >= 0);
+      if (!activeSlots.length) return showToast("Arma al menos 1 carta en tu mazo", "rose");
+
+      syncDuelSlot(true);
+      duelClaimReady = false;
+      renderDuelTab();
+
+      const pTotals = getDeckTotals();
+      let pHp = Math.max(1500, pTotals.def + 6500);
+      const pMaxHp = pHp;
+      const log = document.getElementById("duel-log");
+      log.innerHTML = "";
+      document.getElementById("btn-duel-start").disabled = true;
+      document.getElementById("btn-duel-cancel").classList.remove("hidden");
+
+      let round = 1, turnIdx = 0;
+      const tick = () => {
+        const aliveRivals = duelRivalDeck.filter((s) => s.hp > 0);
+        if (!aliveRivals.length) {
+          stopDuel();
+          duelClaimReady = true;
+          state.duelWins = (state.duelWins || 0) + 1;
+          state.coins += 600;
+          state.seals += 250;
+          playSfx("win");
+          burstMysticParticles(40);
+          saveState();
+          renderAll();
+          openDuelClaimModal();
+          return;
+        }
+
+        const pSlot = activeSlots[turnIdx % activeSlots.length];
+        const pCard = getCardById(deck[pSlot]);
+        const target = aliveRivals[turnIdx % aliveRivals.length];
+        const match = getFactionMultiplier(pCard.attr, target.card.attr);
+        const pDmg = Math.max(900, Math.round((pTotals.atk - target.stats.def * 0.25) * (0.88 + Math.random() * 0.24) * match.mult));
+        target.hp = Math.max(0, target.hp - pDmg);
+        state.bossDamageTotal = (state.bossDamageTotal || 0) + pDmg;
+        playSfx("hit");
+        log.insertAdjacentHTML("afterbegin", `<div class="p-1.5 rounded bg-black/40 text-cyan-100">R${round}: ${pCard.name} golpea a ${target.card.name} (Nv.100) por ${pDmg.toLocaleString()}</div>`);
+
+        const eTotals = getDuelRivalTotals();
+        document.getElementById("duel-enemy-hp-text").textContent = `HP ${eTotals.hp.toLocaleString()} / ${eTotals.maxHp.toLocaleString()}`;
+        document.getElementById("duel-enemy-hp-bar").style.width = `${(eTotals.hp / eTotals.maxHp) * 100}%`;
+
+        if (eTotals.hp <= 0) {
+          stopDuel();
+          duelClaimReady = true;
+          state.duelWins = (state.duelWins || 0) + 1;
+          state.coins += 600;
+          state.seals += 250;
+          playSfx("win");
+          burstMysticParticles(40);
+          saveState();
+          renderAll();
+          openDuelClaimModal();
+          return;
+        }
+
+        const rAttacker = aliveRivals[round % aliveRivals.length];
+        const rMatch = getFactionMultiplier(rAttacker.card.attr, pCard.attr);
+        const rDmg = Math.max(600, Math.round((rAttacker.stats.atk * 0.36 - pTotals.def * 0.2) * (0.85 + Math.random() * 0.25) * rMatch.mult));
+        pHp = Math.max(0, pHp - rDmg);
+        document.getElementById("duel-player-hp-text").textContent = `HP ${pHp.toLocaleString()} / ${pMaxHp.toLocaleString()}`;
+        document.getElementById("duel-player-hp-bar").style.width = `${(pHp / pMaxHp) * 100}%`;
+        log.insertAdjacentHTML("afterbegin", `<div class="p-1.5 rounded bg-black/40 text-rose-200">R${round}: ${rAttacker.card.name} (Nv.100) golpea por ${rDmg.toLocaleString()}</div>`);
+
+        if (pHp <= 0) {
+          stopDuel("Tu mazo cayó ante el mazo rival Nv.100");
+          saveState();
+          renderHUD();
+          return;
+        }
+        round++;
+        turnIdx++;
+      };
+      tick();
+      duelTimer = setInterval(tick, duelSpeed === 2 ? 360 : 720);
+    };
 
     function getGuildQuests() {
       const ownedCount = Object.keys(state.inventory).filter((id) => state.inventory[id]?.count).length;
@@ -2446,15 +2847,20 @@
       try {
         const imported = JSON.parse(await file.text());
         state = { ...getDefaultState(), ...imported };
+        state.duelShop = imported.duelShop && typeof imported.duelShop === "object"
+          ? { slot: Number(imported.duelShop.slot) || 0, refreshOffset: Number(imported.duelShop.refreshOffset) || 0 }
+          : getDefaultState().duelShop;
         state.avatarCardId = typeof imported.avatarCardId === "string" && imported.avatarCardId ? imported.avatarCardId : "ares_wolf";
         state.pitySeal = Number(imported.pitySeal ?? imported.pity ?? 0);
         state.pityFree = Number(imported.pityFree ?? imported.pity ?? 0);
+        state.duelWins = Number(imported.duelWins || 0);
         state.clearedStages = Array.isArray(imported.clearedStages) ? imported.clearedStages : [];
         state.expeditions = imported.expeditions && typeof imported.expeditions === "object" ? imported.expeditions : {};
         state.bgmVolume = Math.max(0, Math.min(1, Number(imported.bgmVolume ?? 0.35)));
         state.sfxVolume = Math.max(0, Math.min(1, Number(imported.sfxVolume ?? 0.6)));
         state.claimedQuests = Array.isArray(imported.claimedQuests) ? imported.claimedQuests : [];
         state.inventory = clampInventoryLevels(imported.inventory);
+        duelRivalDeck = [];
         saveState(); setFallbackOpen(false); renderAll();
         const activeTab = document.querySelector(".tab-btn.active")?.dataset?.tab || "summon";
         syncBgmForTab(activeTab, true);
@@ -2473,6 +2879,7 @@
       } catch (err) { console.error(err); }
       setFallbackOpen(!loaded);
       if (!state.inventory[cardDatabase[0].id]) { state.inventory[cardDatabase[0].id] = { count: 1, level: 1, asc: 0, exp: 0 }; state.deckPresets[state.activePreset] = [cardDatabase[0].id]; saveState(); }
+      duelRivalDeck = [];
       renderAll();
     }
 
@@ -2481,7 +2888,7 @@
       const entries = extractCharacterEntries(JSON.parse(await file.text()));
       if (!entries.length) return showToast("JSON sin cartas", "rose");
       cardDatabase = entries.map(normalizeJsonEntry); document.getElementById("catalog-source-label").textContent = `${file.name} (${cardDatabase.length} cartas)`;
-      setFallbackOpen(false); renderAll();
+      setFallbackOpen(false); duelRivalDeck = []; renderAll();
     });
 
     document.getElementById("folder-input").addEventListener("change", (e) => {
@@ -2554,6 +2961,7 @@
       document.getElementById("tab-badge-collection").textContent = `${Object.keys(state.inventory).filter((id) => state.inventory[id]?.count).length}/${cardDatabase.length}`;
       document.getElementById("tab-badge-deck").textContent = `${getActiveDeck().length}/5`;
       document.getElementById("tab-badge-stage").textContent = `Fase ${state.stage}`;
+      document.getElementById("tab-badge-duel-wins").textContent = `${state.duelWins || 0}V`;
       document.getElementById("tab-badge-tower").textContent = `T${state.towerFloor || 1}`;
       document.getElementById("sound-label").textContent = state.soundEnabled ? "SFX ON" : "SFX OFF";
       document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔊" : "🔇";
@@ -2579,7 +2987,11 @@
       updateBattleModeButtons();
     }
 
-    function renderAll() { updateHUD(); renderHistory(); renderMarket(); renderCollection(); renderDeck(); renderGuild(); if (!battleTimer) renderBattlePreview(); }
+    function renderAll() {
+      updateHUD(); renderHistory(); renderMarket(); renderCollection(); renderDeck(); renderGuild();
+      if (!duelTimer) renderDuelTab();
+      if (!battleTimer) renderBattlePreview();
+    }
 
     const tabBtns = document.querySelectorAll(".tab-btn");
     function setTabStyle() {
@@ -2632,17 +3044,32 @@
     document.addEventListener("keydown", unlockBgmOnce, { once: true });
 
     setInterval(() => {
-      const prevSlot = state.cardShop?.slot;
-      const { slot, remainingMs } = getMarketSlotInfo();
-      const str = formatDurationHMS(remainingMs);
+      const prevMarketSlot = state.cardShop?.slot;
+      const { slot: marketSlot, remainingMs: marketRem } = getMarketSlotInfo();
+      const marketStr = formatDurationHMS(marketRem);
       const countdownEl = document.getElementById("market-countdown");
       const badgeEl = document.getElementById("tab-badge-market");
-      if (countdownEl) countdownEl.textContent = str;
-      if (badgeEl) badgeEl.textContent = str;
-      if (prevSlot !== undefined && prevSlot !== slot) {
+      if (countdownEl) countdownEl.textContent = marketStr;
+      if (badgeEl) badgeEl.textContent = marketStr;
+      if (prevMarketSlot !== undefined && prevMarketSlot !== marketSlot) {
         renderMarket();
         showToast("¡El Mercado rotó sus cartas de 12 horas!", "gold");
       }
+
+      const prevDuelSlot = state.duelShop?.slot;
+      const { slot: duelSlot, remainingMs: duelRem } = getDuelSlotInfo();
+      const duelStr = formatDurationHMS(duelRem);
+      const duelCountdownEl = document.getElementById("duel-countdown");
+      if (duelCountdownEl) duelCountdownEl.textContent = duelStr;
+      if (prevDuelSlot !== undefined && prevDuelSlot !== duelSlot) {
+        const changed = syncDuelSlot(true);
+        if (changed && !duelTimer) {
+          duelClaimReady = false;
+          renderDuelTab();
+          showToast("¡El mazo rival Nv.100 de Duelo rotó (ciclo 3h)!", "gold");
+        }
+      }
+
       if (Object.keys(state.expeditions || {}).length && !document.getElementById("tab-guild").classList.contains("hidden")) {
         renderExpeditions();
       }
