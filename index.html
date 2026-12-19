@@ -980,6 +980,19 @@
     const mysticParticles = [];
     let mysticCtx = null, mysticWidth = 0, mysticHeight = 0;
 
+    function setEnemyHpBar(currentHp, maxHp) {
+      const safeMax = Math.max(1, Number(maxHp) || 1);
+      const safeCur = Math.max(0, Math.min(safeMax, Number(currentHp) || 0));
+      const pct = (safeCur / safeMax) * 100;
+      const bar = document.getElementById("enemy-hp-bar");
+      const txt = document.getElementById("enemy-hp-text");
+      if (bar) {
+        bar.style.width = `${pct.toFixed(2)}%`;
+        bar.dataset.hpPct = pct.toFixed(2);
+      }
+      if (txt) txt.textContent = `HP ${Math.round(safeCur).toLocaleString()} / ${Math.round(safeMax).toLocaleString()}`;
+    }
+
     function isFullscreenActive() {
       return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     }
@@ -1678,6 +1691,28 @@
       return { atk, def, hp, maxHp };
     }
 
+    function updateDuelEnemyUi() {
+      const enemyTotals = getDuelRivalTotals();
+      const ePct = enemyTotals.maxHp ? Math.max(0, Math.min(100, (enemyTotals.hp / enemyTotals.maxHp) * 100)) : 0;
+      document.getElementById("duel-enemy-power").textContent = `ATK ${enemyTotals.atk.toLocaleString()} · DEF ${enemyTotals.def.toLocaleString()}`;
+      document.getElementById("duel-enemy-hp-text").textContent = `HP ${enemyTotals.hp.toLocaleString()} / ${enemyTotals.maxHp.toLocaleString()}`;
+      const bar = document.getElementById("duel-enemy-hp-bar");
+      if (bar) bar.style.width = `${ePct.toFixed(2)}%`;
+
+      const enemyStrip = document.getElementById("duel-enemy-deck-strip");
+      if (!enemyStrip) return;
+      duelRivalDeck.forEach((slotItem, idx) => {
+        const pct = slotItem.maxHp ? Math.max(0, Math.min(100, Math.round((slotItem.hp / slotItem.maxHp) * 100))) : 0;
+        const cell = enemyStrip.children[idx];
+        if (!cell) return;
+        cell.className = `relative rounded-xl overflow-hidden bg-[#0a0814] ${slotItem.hp <= 0 ? "opacity-40 grayscale" : ""}`;
+        const label = cell.querySelector(".duel-card-hp-label");
+        const fill = cell.querySelector(".duel-card-hp-fill");
+        if (label) label.textContent = slotItem.hp <= 0 ? "KO" : `${pct}%`;
+        if (fill) fill.style.width = `${pct}%`;
+      });
+    }
+
     function renderDuelTab() {
       syncDuelSlot(false);
       const arch = document.getElementById("duel-archetype-select")?.value || "mixed";
@@ -1695,14 +1730,8 @@
         `Ciclo 3h #${slot} (rotación manual #${state.duelShop?.refreshOffset || 0}) · Derrota las 5 cartas a Nivel 100 para reclamar 1. Victorias: <strong id="duel-wins-count" class="text-emerald-300">${state.duelWins || 0}</strong>`;
       document.getElementById("tab-badge-duel-wins").textContent = `${state.duelWins || 0}V`;
 
-      const enemyTotals = getDuelRivalTotals();
       const playerTotals = getDeckTotals();
       const pMaxHp = Math.max(1500, playerTotals.def + 6500);
-
-      document.getElementById("duel-enemy-power").textContent = `ATK ${enemyTotals.atk.toLocaleString()} · DEF ${enemyTotals.def.toLocaleString()}`;
-      document.getElementById("duel-enemy-hp-text").textContent = `HP ${enemyTotals.hp.toLocaleString()} / ${enemyTotals.maxHp.toLocaleString()}`;
-      document.getElementById("duel-enemy-hp-bar").style.width = `${enemyTotals.maxHp ? (enemyTotals.hp / enemyTotals.maxHp) * 100 : 0}%`;
-
       document.getElementById("duel-player-power").textContent = `ATK ${playerTotals.atk.toLocaleString()} · DEF ${playerTotals.def.toLocaleString()}`;
       document.getElementById("duel-player-hp-text").textContent = `HP ${pMaxHp.toLocaleString()} / ${pMaxHp.toLocaleString()}`;
       document.getElementById("duel-player-hp-bar").style.width = "100%";
@@ -1723,15 +1752,16 @@
           <div class="mt-1.5 px-1 space-y-1">
             <div class="flex justify-between text-[10px] text-rose-200 tabular-nums">
               <span>NV.100</span>
-              <span>${slotItem.hp <= 0 ? "KO" : `${pct}%`}</span>
+              <span class="duel-card-hp-label">${slotItem.hp <= 0 ? "KO" : `${pct}%`}</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-black/75 overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-rose-500 to-amber-300" style="width:${pct}%"></div>
+              <div class="duel-card-hp-fill h-full bg-gradient-to-r from-rose-500 to-amber-300 transition-all duration-200" style="width:${pct}%"></div>
             </div>
           </div>
         `;
         enemyStrip.appendChild(div);
       });
+      updateDuelEnemyUi();
 
       const playerStrip = document.getElementById("duel-player-deck-strip");
       playerStrip.innerHTML = "";
@@ -1855,6 +1885,7 @@
       const tick = () => {
         const aliveRivals = duelRivalDeck.filter((s) => s.hp > 0);
         if (!aliveRivals.length) {
+          updateDuelEnemyUi();
           stopDuel();
           duelClaimReady = true;
           state.duelWins = (state.duelWins || 0) + 1;
@@ -1877,11 +1908,9 @@
         state.bossDamageTotal = (state.bossDamageTotal || 0) + pDmg;
         playSfx("hit");
         log.insertAdjacentHTML("afterbegin", `<div class="p-1.5 rounded bg-black/40 text-cyan-100">R${round}: ${pCard.name} golpea a ${target.card.name} (Nv.100) por ${pDmg.toLocaleString()}</div>`);
+        updateDuelEnemyUi();
 
         const eTotals = getDuelRivalTotals();
-        document.getElementById("duel-enemy-hp-text").textContent = `HP ${eTotals.hp.toLocaleString()} / ${eTotals.maxHp.toLocaleString()}`;
-        document.getElementById("duel-enemy-hp-bar").style.width = `${(eTotals.hp / eTotals.maxHp) * 100}%`;
-
         if (eTotals.hp <= 0) {
           stopDuel();
           duelClaimReady = true;
@@ -1901,7 +1930,7 @@
         const rDmg = Math.max(600, Math.round((rAttacker.stats.atk * 0.36 - pTotals.def * 0.2) * (0.85 + Math.random() * 0.25) * rMatch.mult));
         pHp = Math.max(0, pHp - rDmg);
         document.getElementById("duel-player-hp-text").textContent = `HP ${pHp.toLocaleString()} / ${pMaxHp.toLocaleString()}`;
-        document.getElementById("duel-player-hp-bar").style.width = `${(pHp / pMaxHp) * 100}%`;
+        document.getElementById("duel-player-hp-bar").style.width = `${((pHp / pMaxHp) * 100).toFixed(2)}%`;
         log.insertAdjacentHTML("afterbegin", `<div class="p-1.5 rounded bg-black/40 text-rose-200">R${round}: ${rAttacker.card.name} (Nv.100) golpea por ${rDmg.toLocaleString()}</div>`);
 
         if (pHp <= 0) {
@@ -2642,8 +2671,9 @@
       document.getElementById("battle-stage-title").textContent = e.title; document.getElementById("enemy-name").textContent = e.name;
       document.getElementById("enemy-subtitle").textContent = e.subtitle; document.getElementById("enemy-kanji").textContent = e.kanji;
       document.getElementById("enemy-attr-label").textContent = e.attr; document.getElementById("battle-enemy-atk").textContent = e.atk.toLocaleString();
-      document.getElementById("battle-enemy-def").textContent = e.def.toLocaleString(); document.getElementById("enemy-hp-text").textContent = `HP ${e.hp.toLocaleString()} / ${e.hp.toLocaleString()}`;
-      document.getElementById("enemy-hp-bar").style.width = "100%"; document.getElementById("battle-player-atk").textContent = t.atk.toLocaleString();
+      document.getElementById("battle-enemy-def").textContent = e.def.toLocaleString();
+      setEnemyHpBar(e.hp, e.hp);
+      document.getElementById("battle-player-atk").textContent = t.atk.toLocaleString();
       document.getElementById("battle-player-def").textContent = t.def.toLocaleString(); document.getElementById("player-hp-text").textContent = `HP ${pHp.toLocaleString()} / ${pHp.toLocaleString()}`;
       document.getElementById("player-hp-bar").style.width = "100%"; document.getElementById("stage-reward-text").textContent = `${e.rewardCoins} ◈ · ${e.rewardPoints} ✦ · ${e.rewardSeals} ⛩`;
     }
@@ -2681,7 +2711,8 @@
 
     document.getElementById("btn-start-battle").onclick = () => {
       const deck = getActiveDeck();
-      if (battleTimer || !deck.length) return;
+      if (battleTimer) return;
+      if (!deck.length) return showToast("Arma al menos 1 carta en tu mazo", "rose");
       const stageClearedNow = state.stage;
       const e = getEnemyForStage(stageClearedNow);
       const isFarming = Boolean(state.farmRepeat && stageClearedNow < (state.maxUnlockedStage || 1));
@@ -2689,8 +2720,9 @@
       renderBattleDeck(e.attr, charges);
       renderBattleFactionSummary(e.attr);
       const activeSlots = deck.map((id, idx) => (getCardById(id) && getInvEntry(id).count ? idx : -1)).filter((idx) => idx >= 0);
-      if (!activeSlots.length) return;
+      if (!activeSlots.length) return showToast("No tienes cartas válidas en el mazo", "rose");
       let t = getDeckTotals(), pHp = Math.max(1000, t.def + 4000), eHp = e.hp, round = 1, turnIdx = 0; const pMax = pHp;
+      setEnemyHpBar(eHp, e.hp);
       const log = document.getElementById("battle-log"); log.innerHTML = "";
       document.getElementById("btn-start-battle").disabled = true; document.getElementById("btn-cancel-battle").classList.remove("hidden");
       const tick = () => {
@@ -2721,7 +2753,7 @@
         }
         const enemyCard = document.getElementById("enemy-arena-card"); enemyCard.classList.remove("hit-anim"); void enemyCard.offsetWidth; enemyCard.classList.add("hit-anim");
         spawnFloatingDamage(enemyCard, pDmg, pMatchup.status === "advantage" ? "advantage" : pMatchup.status === "disadvantage" ? "disadvantage" : "enemy");
-        document.getElementById("enemy-hp-bar").style.width = `${(eHp / e.hp) * 100}%`; document.getElementById("enemy-hp-text").textContent = `HP ${eHp.toLocaleString()} / ${e.hp.toLocaleString()}`;
+        setEnemyHpBar(eHp, e.hp);
         const pTag = pMatchup.label ? ` <span class="${pMatchup.status === "advantage" ? "text-emerald-300 font-bold" : "text-slate-300"}">[${pMatchup.label}]</span>` : "";
         const ultTag = usingUlt ? ` <span class="text-amber-300 font-bold">★ ${attackerCard?.skill || "ULTI"}</span>` : "";
         log.insertAdjacentHTML("afterbegin", `<div class="p-2 rounded bg-black/40 text-cyan-100">Turno ${round}: ${attackerCard?.name || "Mazo"} (${attackerAttr})${ultTag} inflige ${pDmg.toLocaleString()}${pTag}</div>`);
@@ -2771,7 +2803,7 @@
         const stripCells = document.getElementById("battle-deck-strip")?.children;
         setTimeout(() => { if (!battleTimer) return; highlightBattleCard(defenderSlot, "hit"); if (stripCells?.[defenderSlot]) spawnFloatingDamage(stripCells[defenderSlot], eDmg, "player"); }, battleSpeed === 2 ? 140 : 280);
         const playerCard = document.getElementById("player-arena-card"); playerCard.classList.remove("hit-anim"); void playerCard.offsetWidth; playerCard.classList.add("hit-anim");
-        document.getElementById("player-hp-bar").style.width = `${(pHp / pMax) * 100}%`; document.getElementById("player-hp-text").textContent = `HP ${pHp.toLocaleString()} / ${pMax.toLocaleString()}`;
+        document.getElementById("player-hp-bar").style.width = `${((pHp / pMax) * 100).toFixed(2)}%`; document.getElementById("player-hp-text").textContent = `HP ${pHp.toLocaleString()} / ${pMax.toLocaleString()}`;
         const eTag = eMatchup.label ? ` <span class="${eMatchup.status === "advantage" ? "text-rose-400 font-bold" : "text-emerald-300"}">[${e.attr} vs ${defenderAttr}: ${eMatchup.label}]</span>` : "";
         log.insertAdjacentHTML("afterbegin", `<div class="p-2 rounded bg-black/40 text-rose-200">Turno ${round}: ${e.name} golpea por ${eDmg.toLocaleString()}${eTag}</div>`);
         if (pHp <= 0) { saveState(); stopBattle("Derrota (Auto detenido)", false); renderAll(); }
