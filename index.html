@@ -223,6 +223,7 @@
               <span>⚙</span><span>Respaldo</span>
             </summary>
             <div class="absolute right-0 mt-2 w-64 p-2.5 rounded-xl gold-panel flex flex-col gap-2 z-40">
+              <div id="last-save-label" class="px-2 py-1 rounded bg-black/40 text-[10px] text-indigo-200/75">Último guardado: pendiente</div>
               <div class="p-2 rounded-lg bg-black/45 border border-amber-500/25 space-y-2">
                 <div class="space-y-1">
                   <div class="flex justify-between text-[11px]">
@@ -333,13 +334,24 @@
             </div>
           </div>
 
-          <div class="mt-4 w-full max-w-xs text-center relative z-10">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-indigo-200/80">Garantía UR / 5★ (Pity)</span>
-              <span class="font-bold text-amber-300"><span id="pity-count">0</span> / 10</span>
+          <div class="mt-4 w-full max-w-xs space-y-2.5 relative z-10">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-rose-200/90">Piedad Sello (UR)</span>
+                <span class="font-bold text-amber-300"><span id="pity-seal-count">0</span> / 10</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-black/60 border border-rose-500/35 overflow-hidden">
+                <div id="pity-seal-bar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-300" style="width: 0%;"></div>
+              </div>
             </div>
-            <div class="w-full h-2.5 rounded-full bg-black/60 border border-amber-500/35 overflow-hidden">
-              <div id="pity-bar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-rose-500 transition-all duration-300" style="width: 0%;"></div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-cyan-200/90">Piedad Libre (UR)</span>
+                <span class="font-bold text-cyan-200"><span id="pity-free-count">0</span> / 10</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-black/60 border border-cyan-500/35 overflow-hidden">
+                <div id="pity-free-bar" class="h-full bg-gradient-to-r from-cyan-400 to-indigo-400 transition-all duration-300" style="width: 0%;"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -348,7 +360,7 @@
           <div class="gold-panel rounded-2xl p-5">
             <span class="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200">Banner Especial</span>
             <h2 class="font-display text-xl text-amber-300 mt-1">Invocación de Sello</h2>
-            <p class="text-xs text-indigo-200/80 mt-1">Tasas base: UR 8% · SSR 20% · SR 37% · ×5 garantiza SR+.</p>
+            <p class="text-xs text-indigo-200/80 mt-1">Tasas: UR 8% · SSR 20% · SR 37% · R/N 35% · ×5 garantiza SR+.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
               <button id="btn-seal-1" class="gold-btn rounded-xl py-3 px-4 flex justify-between text-sm"><span>Invocar ×1</span><span>150 ⛩</span></button>
               <button id="btn-seal-5" class="crimson-btn rounded-xl py-3 px-4 flex justify-between text-sm"><span>Invocar ×5</span><span>700 ⛩</span></button>
@@ -358,7 +370,7 @@
           <div class="gold-panel rounded-2xl p-5">
             <span class="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200">Pacto del Gremio</span>
             <h2 class="font-display text-xl text-cyan-200 mt-1">Invocación Libre</h2>
-            <p class="text-xs text-indigo-200/80 mt-1">Tasas base: UR 3% · SSR 12% · SR 30% · ideal para duplicados.</p>
+            <p class="text-xs text-indigo-200/80 mt-1">Tasas: UR 3% · SSR 12% · SR 30% · R/N 55% · ideal para duplicados.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
               <button id="btn-free-1" class="px-4 py-3 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-400/60 text-cyan-100 font-bold text-sm flex justify-between"><span>Invocar ×1</span><span>250 ✦</span></button>
               <button id="btn-free-5" class="px-4 py-3 rounded-xl bg-indigo-900/90 hover:bg-indigo-800 border border-cyan-300/60 text-white font-bold text-sm flex justify-between"><span>Invocar ×5</span><span>1,100 ✦</span></button>
@@ -366,9 +378,19 @@
           </div>
 
           <div class="gold-panel rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <h3 class="font-display text-sm text-amber-300">Historial de Invocaciones (últimas 40)</h3>
-              <button id="btn-clear-history" class="text-[11px] text-rose-300 hover:underline">Limpiar</button>
+              <div class="flex items-center gap-2">
+                <select id="history-rarity-filter" class="px-2 py-1 rounded bg-black/55 border border-amber-500/35 text-[11px] text-amber-200">
+                  <option value="all">Todas</option>
+                  <option value="UR">UR</option>
+                  <option value="SSR">SSR</option>
+                  <option value="SR">SR</option>
+                  <option value="R">R</option>
+                  <option value="N">N</option>
+                </select>
+                <button id="btn-clear-history" class="text-[11px] text-rose-300 hover:underline">Limpiar</button>
+              </div>
             </div>
             <div id="summon-history" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto text-[11px]"></div>
           </div>
@@ -406,7 +428,9 @@
             <p id="collection-count-label" class="text-xs text-indigo-200/75">Mostrando cartas</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-recycle-low" class="px-3 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-400/50 text-rose-200 text-xs font-semibold">♻ Reciclar dupes N/R</button>
+            <button id="btn-gallery-mode" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-cyan-400/50 text-cyan-200 text-xs font-semibold">🖼 Galería: OFF</button>
+            <button id="btn-batch-fuse-low" type="button" class="px-3 py-1.5 rounded-xl bg-amber-950/80 hover:bg-amber-900 border border-amber-400/50 text-amber-200 text-xs font-semibold">✨ Fusionar dupes N/R</button>
+            <button id="btn-recycle-low" type="button" class="px-3 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-400/50 text-rose-200 text-xs font-semibold">♻ Reciclar dupes N/R</button>
             <input id="search-input" type="search" placeholder="Buscar por nombre..." class="px-3 py-1.5 rounded-xl bg-black/50 border border-amber-500/35 text-xs text-amber-100 focus:outline-none focus:border-amber-300" />
             <select id="sort-select" class="px-3 py-1.5 rounded-xl bg-black/50 border border-amber-500/35 text-xs text-amber-200">
               <option value="rarity">Orden: Rareza</option>
@@ -492,6 +516,12 @@
           <div class="flex flex-wrap items-center gap-2">
             <label class="text-xs text-indigo-200/80">Fase:</label>
             <select id="stage-select" class="px-3 py-1.5 rounded-xl bg-black/55 border border-amber-500/35 text-xs text-amber-200"></select>
+            <select id="battle-cycle-limit" class="px-2.5 py-1.5 rounded-xl bg-black/55 border border-amber-500/35 text-xs text-amber-200" title="Ciclos máximos para Auto/Farmeo">
+              <option value="0">Ciclos: ∞</option>
+              <option value="5">Ciclos: 5</option>
+              <option value="10">Ciclos: 10</option>
+              <option value="25">Ciclos: 25</option>
+            </select>
             <button id="btn-farm-repeat" type="button" class="px-3 py-1.5 rounded-xl bg-black/55 border border-emerald-500/40 text-xs font-bold text-emerald-200" title="Repite la fase seleccionada sin avanzar el contador principal">🔁 Farmeo: OFF</button>
             <button id="btn-auto-battle" type="button" class="px-3 py-1.5 rounded-xl bg-black/55 border border-amber-500/40 text-xs font-bold text-amber-200" title="Encadena batallas automáticamente">🤖 Auto: OFF</button>
             <button id="btn-battle-speed" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-950 border border-cyan-400/50 text-xs font-bold text-cyan-200">1x</button>
@@ -562,7 +592,7 @@
 
         <div class="rounded-2xl bg-black/35 border border-amber-500/25 p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Formación Activa en Batalla</span>
+            <span class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Formación Activa en Batalla (Ulti cada 4 turnos)</span>
             <span class="text-[11px] text-cyan-200/90">神 Divina → 妖 Phantom → 魂 Anima → 神 (1.25× ventaja / 0.80× desventaja)</span>
           </div>
           <div id="battle-deck-strip" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 sm:gap-5"></div>
@@ -603,7 +633,15 @@
         </div>
 
         <div class="lg:col-span-7 gold-panel rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-base text-cyan-200">Expediciones de Espíritus (fuera del mazo)</h3>
+              <span class="text-[11px] text-indigo-200/70">30m · 2h · 6h</span>
+            </div>
+            <div id="expeditions-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <div class="pt-3 border-t border-amber-500/20 flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="text-[10px] uppercase tracking-widest text-amber-300 font-semibold">Cacería Dedicada</span>
               <h2 class="font-display text-xl text-rose-200">Jefes de Sello</h2>
@@ -659,6 +697,11 @@
     const FACTION_KANJI = { Divina: "神", Phantom: "妖", Anima: "魂" };
     const FACTION_ADVANTAGE = { Divina: "Phantom", Phantom: "Anima", Anima: "Divina" };
     const STAGE_NAMES = ["Santuario Olvidado", "Bosque de los Susurros", "Puerta Torii Carmesí", "Puente de la Niebla", "Torre del Sello Lunar", "Palacio del Eclipse"];
+    const EXPEDITION_PRESETS = [
+      { id: "exp_short", title: "Ronda de Santuario", durationMs: 30 * 60 * 1000, label: "30m", coins: 260, seals: 80, elixirs: 0 },
+      { id: "exp_mid", title: "Patrulla de Niebla", durationMs: 2 * 60 * 60 * 1000, label: "2h", coins: 620, seals: 210, elixirs: 1 },
+      { id: "exp_long", title: "Incursión Abisal", durationMs: 6 * 60 * 60 * 1000, label: "6h", coins: 1450, seals: 480, elixirs: 2 }
+    ];
     const BOSS_ROSTER = [
       { slug: "tamamo_no_mae", name: "Tamamo-no-Mae", subtitle: "Kitsune del Eclipse", attr: "Anima", palette: ["#fbbf24", "#e11d48", "#3b0764"] },
       { slug: "shuten_doji", name: "Shuten-Dōji", subtitle: "Rey del Monte Ooe", attr: "Phantom", palette: ["#ef4444", "#d97706", "#18050b"] },
@@ -755,6 +798,8 @@
         return;
       }
 
+      const uniqueCount = new Set(activeAttrs).size;
+      const rainbowTag = uniqueCount === 3 ? " · Arcoíris +10%" : "";
       let adv = 0, dis = 0;
       activeAttrs.forEach((attr) => {
         const m = getFactionMultiplier(attr, enemyAttr);
@@ -763,19 +808,19 @@
       });
 
       if (adv > 0 && dis === 0) {
-        badge.textContent = `▲ Ventaja ×1.25 (${adv}/${activeAttrs.length})`;
+        badge.textContent = `▲ Ventaja ×1.25 (${adv}/${activeAttrs.length})${rainbowTag}`;
         badge.className = "text-emerald-300 font-bold";
         box.className = "px-3 py-1.5 rounded-xl border border-emerald-400/50 bg-emerald-950/35 text-[11px] font-semibold text-emerald-200 flex items-center justify-between gap-2";
       } else if (dis > 0 && adv === 0) {
-        badge.textContent = `▼ Desventaja ×0.80 (${dis}/${activeAttrs.length})`;
+        badge.textContent = `▼ Desventaja ×0.80 (${dis}/${activeAttrs.length})${rainbowTag}`;
         badge.className = "text-rose-300 font-bold";
         box.className = "px-3 py-1.5 rounded-xl border border-rose-400/50 bg-rose-950/35 text-[11px] font-semibold text-rose-200 flex items-center justify-between gap-2";
       } else if (adv > 0 && dis > 0) {
-        badge.textContent = `◆ Mixto (${adv} ▲ / ${dis} ▼)`;
+        badge.textContent = `◆ Mixto (${adv} ▲ / ${dis} ▼)${rainbowTag}`;
         badge.className = "text-amber-300 font-bold";
         box.className = "px-3 py-1.5 rounded-xl border border-amber-400/50 bg-amber-950/30 text-[11px] font-semibold text-amber-200 flex items-center justify-between gap-2";
       } else {
-        badge.textContent = "Neutral ×1.00";
+        badge.textContent = `Neutral ×1.00${rainbowTag}`;
         badge.className = "text-cyan-200";
         box.className = "px-3 py-1.5 rounded-xl border border-cyan-500/30 bg-black/50 text-[11px] font-semibold text-amber-200 flex items-center justify-between gap-2";
       }
@@ -858,7 +903,6 @@
       } catch {}
     }
 
-    /* --- MÚSICA DE FONDO (BGM) POR ZONA + ESPECTRO --- */
     let currentBgmZone = null;
     let bgmFadeTimer = null;
 
@@ -1040,21 +1084,24 @@
 
     function getDefaultState() {
       return {
-        points: 5000, seals: 1500, coins: 1000, elixirs: 2, pity: 0,
-        stage: 1, maxUnlockedStage: 1, towerFloor: 1, bossDamageTotal: 0,
+        points: 5000, seals: 1500, coins: 1000, elixirs: 2,
+        pity: 0, pitySeal: 0, pityFree: 0,
+        stage: 1, maxUnlockedStage: 1, clearedStages: [], towerFloor: 1, bossDamageTotal: 0,
         soundEnabled: true, sfxVolume: 0.6, bgmEnabled: true, bgmVolume: 0.35, spectrumEnabled: true,
-        autoBattle: false, farmRepeat: false, activePreset: 0,
+        autoBattle: false, farmRepeat: false, battleCycleLimit: 0, activePreset: 0,
         deckPresets: [["ares_wolf"], [], []],
         inventory: { ares_wolf: { count: 1, level: 1, asc: 0, exp: 0 } },
         artPreference: {},
         lockedIds: [], history: [], claimedQuests: [],
-        cardShop: { slot: 0, refreshOffset: 0, boughtIds: [] }
+        expeditions: {},
+        cardShop: { slot: 0, refreshOffset: 0, boughtIds: [] },
+        lastSavedAt: null
       };
     }
 
     let state = loadState();
-    let currentOwnFilter = "owned", currentFilterRarity = "all", currentFilterAttr = "all";
-    let battleTimer = null, battleSpeed = 1, autoBattleRestartTimer = null;
+    let currentOwnFilter = "owned", currentFilterRarity = "all", currentFilterAttr = "all", galleryMode = false;
+    let battleTimer = null, battleSpeed = 1, autoBattleRestartTimer = null, cyclesCompletedThisRun = 0;
 
     function clampInventoryLevels(invMap) {
       if (!invMap || typeof invMap !== "object") return {};
@@ -1080,6 +1127,10 @@
           ? { slot: Number(parsed.cardShop.slot) || 0, refreshOffset: Number(parsed.cardShop.refreshOffset) || 0, boughtIds: Array.isArray(parsed.cardShop.boughtIds) ? parsed.cardShop.boughtIds : [] }
           : def.cardShop;
         const merged = { ...def, ...parsed, deckPresets: presets, cardShop: shop };
+        merged.pitySeal = Number(parsed.pitySeal ?? parsed.pity ?? 0);
+        merged.pityFree = Number(parsed.pityFree ?? parsed.pity ?? 0);
+        merged.clearedStages = Array.isArray(parsed.clearedStages) ? parsed.clearedStages : [];
+        merged.expeditions = parsed.expeditions && typeof parsed.expeditions === "object" ? parsed.expeditions : {};
         merged.bgmVolume = Math.max(0, Math.min(1, Number(merged.bgmVolume ?? 0.35)));
         merged.sfxVolume = Math.max(0, Math.min(1, Number(merged.sfxVolume ?? 0.6)));
         merged.claimedQuests = Array.isArray(merged.claimedQuests) ? merged.claimedQuests : [];
@@ -1087,7 +1138,27 @@
         return merged;
       } catch { return getDefaultState(); }
     }
-    function saveState() { try { clampInventoryLevels(state.inventory); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+
+    function saveState() {
+      try {
+        clampInventoryLevels(state.inventory);
+        state.lastSavedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateLastSaveLabel();
+      } catch {}
+    }
+
+    function updateLastSaveLabel() {
+      const el = document.getElementById("last-save-label");
+      if (!el) return;
+      if (!state.lastSavedAt) {
+        el.textContent = "Último guardado: pendiente";
+        return;
+      }
+      const d = new Date(state.lastSavedAt);
+      el.textContent = `Último guardado: ${Number.isNaN(d.getTime()) ? state.lastSavedAt : d.toLocaleString("es-MX")}`;
+    }
+
     function getActiveDeck() { return state.deckPresets[state.activePreset] || (state.deckPresets[state.activePreset] = []); }
     function getCardById(id) { return cardDatabase.find((c) => c.id === id); }
     function getInvEntry(id) {
@@ -1133,19 +1204,18 @@
       const ownedCount = Object.keys(state.inventory).filter((id) => state.inventory[id]?.count).length;
       const urOwnedCount = Object.keys(state.inventory).filter((id) => state.inventory[id]?.count && getCardById(id)?.stars === 5).length;
       const clearedStages = Math.max(0, (state.maxUnlockedStage || 1) - 1);
-      const bossMult5 = Math.floor(clearedStages / 5);
       const towerCleared = Math.max(0, (state.towerFloor || 1) - 1);
       const bossDmg = state.bossDamageTotal || 0;
 
       return [
         { id: "ur_1", title: "Sello Dorado I", desc: "Posee 1 carta UR (5★)", current: urOwnedCount, target: 1, seals: 300, elixirs: 1 },
         { id: "ur_3", title: "Sello Dorado II", desc: "Posee 3 cartas UR (5★)", current: urOwnedCount, target: 3, seals: 700, elixirs: 2 },
-        { id: "stage_5", title: "Rompe-Sellos I", desc: "Supera 5 fases (múltiplo de 5)", current: clearedStages, target: 5, seals: 250, elixirs: 1 },
+        { id: "stage_5", title: "Rompe-Sellos I", desc: "Supera 5 fases", current: clearedStages, target: 5, seals: 250, elixirs: 1 },
         { id: "stage_15", title: "Rompe-Sellos II", desc: "Supera 15 fases", current: clearedStages, target: 15, seals: 600, elixirs: 2 },
         { id: "dex_10", title: "Grimorio Vivo", desc: "Registra 10 espíritus distintos", current: ownedCount, target: 10, seals: 220, elixirs: 1 },
         { id: "tower_5", title: "Ascenso de Torre", desc: "Supera 5 pisos de la Torre", current: towerCleared, target: 5, seals: 320, elixirs: 1 },
         { id: "dmg_250k", title: "Cazador de Abismo", desc: "Acumula 250,000 de daño total", current: bossDmg, target: 250000, seals: 400, elixirs: 1 }
-      ].map((q) => ({ ...q, mult5: bossMult5 }));
+      ];
     }
 
     function renderGuildQuests() {
@@ -1191,6 +1261,80 @@
           showToast(`Hito reclamado: +${q.seals} ⛩ · +${q.elixirs} ❖`, "gold");
         };
         container.appendChild(row);
+      });
+    }
+
+    /* --- EXPEDICIONES --- */
+    function getBusyExpeditionCardIds(excludeSlotId = null) {
+      const busy = new Set();
+      Object.entries(state.expeditions || {}).forEach(([slotId, exp]) => {
+        if (slotId !== excludeSlotId && exp?.cardId) busy.add(exp.cardId);
+      });
+      return busy;
+    }
+
+    function renderExpeditions() {
+      const container = document.getElementById("expeditions-list");
+      if (!container) return;
+      const now = Date.now();
+      const activeDeckSet = new Set(getActiveDeck());
+      container.innerHTML = "";
+
+      EXPEDITION_PRESETS.forEach((preset) => {
+        const exp = state.expeditions[preset.id];
+        const card = document.createElement("div");
+        card.className = "rounded-xl bg-black/45 border border-cyan-500/30 p-3 flex flex-col justify-between gap-2";
+
+        if (!exp) {
+          const busy = getBusyExpeditionCardIds(preset.id);
+          const candidates = cardDatabase.filter((c) => getInvEntry(c.id).count && !activeDeckSet.has(c.id) && !busy.has(c.id));
+          card.innerHTML = `
+            <div>
+              <div class="font-display text-xs text-cyan-200 font-bold">${preset.title}</div>
+              <div class="text-[10px] text-indigo-200/75">${preset.label} · +${preset.coins} ◈ · +${preset.seals} ⛩${preset.elixirs ? ` · +${preset.elixirs} ❖` : ""}</div>
+            </div>
+            <button type="button" ${!candidates.length ? "disabled" : ""} class="exp-send-btn w-full py-1.5 rounded-lg text-[11px] font-bold ${candidates.length ? "gold-btn" : "bg-black/40 border border-white/15 text-indigo-200/50"}">
+              ${candidates.length ? `Despachar (${candidates[0].name})` : "Sin reserva libre"}
+            </button>
+          `;
+          card.querySelector(".exp-send-btn").onclick = () => {
+            if (!candidates.length) return;
+            const chosen = candidates[0];
+            state.expeditions[preset.id] = { cardId: chosen.id, endsAt: now + preset.durationMs };
+            saveState();
+            renderExpeditions();
+            showToast(`${chosen.name} partió a ${preset.title}`, "cyan");
+          };
+        } else {
+          const remaining = Math.max(0, exp.endsAt - now);
+          const ready = remaining <= 0;
+          const spirit = getCardById(exp.cardId);
+          card.innerHTML = `
+            <div>
+              <div class="font-display text-xs text-amber-200 font-bold">${preset.title}</div>
+              <div class="text-[10px] text-cyan-200/80">${spirit?.name || exp.cardId}</div>
+              <div class="text-[11px] font-bold tabular-nums mt-1 ${ready ? "text-emerald-300" : "text-amber-300"}">
+                ${ready ? "¡Completada!" : `Restante: ${formatDurationHMS(remaining)}`}
+              </div>
+            </div>
+            <button type="button" ${!ready ? "disabled" : ""} class="exp-claim-btn w-full py-1.5 rounded-lg text-[11px] font-bold ${ready ? "gold-btn" : "bg-black/40 border border-white/15 text-indigo-200/50"}">
+              ${ready ? "Recoger botín" : "En curso"}
+            </button>
+          `;
+          card.querySelector(".exp-claim-btn").onclick = () => {
+            if (!ready) return;
+            state.coins += preset.coins;
+            state.seals += preset.seals;
+            state.elixirs += preset.elixirs || 0;
+            grantCardExp(exp.cardId, 45);
+            delete state.expeditions[preset.id];
+            playSfx("win");
+            saveState();
+            renderAll();
+            showToast(`Expedición recogida: +${preset.coins} ◈ · +${preset.seals} ⛩`, "gold");
+          };
+        }
+        container.appendChild(card);
       });
     }
 
@@ -1365,7 +1509,8 @@
       return wrapEnemySvg(c1, c2, c3, `<text x="160" y="236" text-anchor="middle" fill="#fef08a" font-size="84" font-family="serif">${enemy.kanji}</text>`);
     }
 
-    function createCardArtHtml(card, entry = { level: 1, asc: 0, exp: 0 }) {
+    function createCardArtHtml(card, entry = { level: 1, asc: 0, exp: 0 }, options = {}) {
+      const compact = Boolean(options.compact);
       const mode = state.artPreference[card.id] || "auto";
       const fallback = generateFallbackSvg(card);
       const uploaded = uploadedImageMap.get(card.file.toLowerCase());
@@ -1380,6 +1525,7 @@
         <div class="relative rounded-xl overflow-hidden bg-[#0a0814] aspect-[3/4] ${getRarityGlowClasses(card.stars)}">
           <img src="${primary}" alt="${card.name}" loading="lazy" class="w-full h-full object-cover"
             onerror="if(this.dataset.mode!=='svg' && !this.dataset.triedCartas){this.dataset.triedCartas='1';this.src='${secondary}';}else{this.onerror=null;this.src='${fallback}';window.__markMissingImg&&window.__markMissingImg('${card.id}');}" />
+          ${compact ? "" : `
           <div class="absolute inset-x-0 top-0 p-1.5 flex items-start justify-between bg-gradient-to-b from-black/80 to-transparent z-10">
             <span class="w-6 h-6 rounded-full border text-xs font-display font-bold flex items-center justify-center bg-black/80 border-amber-300/70 text-amber-200">${card.kanji}</span>
             <span class="px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-bold ${rarityBadge}">${card.rarity} ${"★".repeat(card.stars || 1)}</span>
@@ -1395,7 +1541,7 @@
             <div class="mt-1 w-full h-1 rounded-full bg-black/75 overflow-hidden">
               <div class="h-full bg-gradient-to-r from-emerald-400 to-amber-300" style="width:${expPct}%"></div>
             </div>
-          </div>
+          </div>`}
         </div>
       `;
     }
@@ -1452,6 +1598,44 @@
     }
     document.getElementById("btn-close-card-modal").onclick = () => { const m = document.getElementById("card-modal"); m.classList.add("hidden"); m.classList.remove("flex"); };
 
+    document.getElementById("btn-gallery-mode").onclick = () => {
+      galleryMode = !galleryMode;
+      const btn = document.getElementById("btn-gallery-mode");
+      btn.textContent = galleryMode ? "🖼 Galería: ON" : "🖼 Galería: OFF";
+      btn.className = galleryMode
+        ? "px-3 py-1.5 rounded-xl bg-cyan-900/90 border border-cyan-300 text-cyan-100 text-xs font-semibold"
+        : "px-3 py-1.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-cyan-400/50 text-cyan-200 text-xs font-semibold";
+      renderCollection();
+    };
+
+    document.getElementById("btn-batch-fuse-low").onclick = () => {
+      let fused = 0, levelUps = 0;
+      const activeDeck = getActiveDeck();
+      cardDatabase.forEach((c) => {
+        if (c.stars > 2 || state.lockedIds.includes(c.id) || activeDeck.includes(c.id)) return;
+        const inv = state.inventory[c.id];
+        if (!inv || inv.count <= 1) return;
+        const cap = getLevelCap(inv.asc || 0);
+        while (inv.count > 1 && inv.level < cap) {
+          inv.count -= 1;
+          inv.level += 1;
+          fused += 1;
+          levelUps += 1;
+        }
+        if (inv.count > 1 && inv.level >= cap) {
+          const extraExp = (inv.count - 1) * 40;
+          inv.count = 1;
+          fused += 1;
+          levelUps += grantCardExp(c.id, extraExp);
+        }
+      });
+      if (!fused) return showToast("No hay duplicados N/R libres para fusionar", "rose");
+      playSfx("fuse");
+      saveState();
+      renderAll();
+      showToast(`Fusionados ${fused} dupes N/R (+${levelUps} niveles)`, "gold");
+    };
+
     document.getElementById("btn-recycle-low").onclick = () => {
       let recycled = 0, gainCoins = 0;
       const activeDeck = getActiveDeck();
@@ -1489,7 +1673,7 @@
       list.slice(0, 120).forEach((card) => {
         const inv = getInvEntry(card.id), btn = document.createElement("button");
         btn.className = `text-left relative transition hover:-translate-y-1 ${inv.count ? "" : "opacity-45 grayscale"}`;
-        btn.innerHTML = `${createCardArtHtml(card, inv)}${inv.count ? `<span class="absolute top-2 right-2 mt-5 px-1.5 py-0.5 rounded bg-black/80 border border-amber-400/50 text-[10px] font-bold text-amber-200 z-10">×${inv.count}</span>` : ""}`;
+        btn.innerHTML = `${createCardArtHtml(card, inv, { compact: galleryMode })}${!galleryMode && inv.count ? `<span class="absolute top-2 right-2 mt-5 px-1.5 py-0.5 rounded bg-black/80 border border-amber-400/50 text-[10px] font-bold text-amber-200 z-10">×${inv.count}</span>` : ""}`;
         btn.onclick = () => openCardModal(card); grid.appendChild(btn);
       });
     }
@@ -1497,9 +1681,17 @@
     function getDeckSynergy() {
       const deck = getActiveDeck(), counts = { Divina: 0, Phantom: 0, Anima: 0 };
       deck.forEach((id) => { const c = getCardById(id); if (c) counts[c.attr] = (counts[c.attr] || 0) + 1; });
+      const uniqueCount = Object.values(counts).filter((n) => n > 0).length;
+      const rainbowBonus = uniqueCount === 3 ? 0.1 : 0;
       const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-      if (!top || top[1] < 3) return { mult: 1, label: "Sinergia: ninguna (3 iguales +15%, 5 iguales +30%)" };
-      return top[1] >= 5 ? { mult: 1.3, label: `Sinergia ${top[0]} ×5 (+30% ATK/DEF)` } : { mult: 1.15, label: `Sinergia ${top[0]} ×3 (+15% ATK/DEF)` };
+      if (!top || top[1] < 3) {
+        const mult = 1 + rainbowBonus;
+        return { mult, label: rainbowBonus ? "Afinidad Arcoíris ×3 facciones (+10% ATK/DEF)" : "Sinergia: ninguna (3 iguales +15%, 5 iguales +30%, arcoíris +10%)" };
+      }
+      const base = top[1] >= 5 ? 1.3 : 1.15;
+      const mult = base + rainbowBonus;
+      const text = top[1] >= 5 ? `Sinergia ${top[0]} ×5 (+30% ATK/DEF)` : `Sinergia ${top[0]} ×3 (+15% ATK/DEF)`;
+      return { mult, label: rainbowBonus ? `${text} + Arcoíris (+10%)` : text };
     }
 
     function getDeckTotals() {
@@ -1543,12 +1735,18 @@
     };
 
     function rollCard(bannerType, forceAtLeastSR = false) {
-      if (state.pity >= 9) { const poolUR = cardDatabase.filter((c) => c.stars === 5); state.pity = 0; return (poolUR.length ? poolUR : cardDatabase)[Math.floor(Math.random() * (poolUR.length || cardDatabase.length))]; }
+      const pityKey = bannerType === "seal" ? "pitySeal" : "pityFree";
+      if ((state[pityKey] || 0) >= 9) {
+        const poolUR = cardDatabase.filter((c) => c.stars === 5);
+        state[pityKey] = 0;
+        return (poolUR.length ? poolUR : cardDatabase)[Math.floor(Math.random() * (poolUR.length || cardDatabase.length))];
+      }
       const r = Math.random(); let minStars = forceAtLeastSR ? 3 : 1;
       if (bannerType === "seal") minStars = r < 0.08 ? 5 : r < 0.28 ? 4 : r < 0.65 ? 3 : 1;
       else minStars = r < 0.03 ? 5 : r < 0.15 ? 4 : r < 0.45 ? 3 : 1;
       const pool = cardDatabase.filter((c) => c.stars >= minStars), chosen = (pool.length ? pool : cardDatabase)[Math.floor(Math.random() * (pool.length || cardDatabase.length))];
-      state.pity = chosen.stars === 5 ? 0 : state.pity + 1; return chosen;
+      state[pityKey] = chosen.stars === 5 ? 0 : (state[pityKey] || 0) + 1;
+      return chosen;
     }
 
     function executeSummon(bannerType, count, cost) {
@@ -1566,7 +1764,8 @@
       state.history = state.history.slice(0, 40); saveState(); updateHUD();
       setTimeout(() => {
         sealSvg.classList.remove("seal-spin-fast");
-        document.getElementById("summon-meta-label").textContent = `Banner: ${bannerType === "seal" ? "Sello" : "Libre"} · Pity actual: ${state.pity}/10`;
+        const pVal = bannerType === "seal" ? state.pitySeal : state.pityFree;
+        document.getElementById("summon-meta-label").textContent = `Banner: ${bannerType === "seal" ? "Sello" : "Libre"} · Piedad actual: ${pVal}/10`;
         const grid = document.getElementById("summon-results-grid"); grid.innerHTML = "";
         pulled.forEach((card, idx) => {
           const slot = document.createElement("div"); slot.className = "opacity-0"; slot.innerHTML = createCardArtHtml(card, getInvEntry(card.id)); grid.appendChild(slot);
@@ -1582,11 +1781,14 @@
     document.getElementById("btn-seal-5").onclick = () => executeSummon("seal", 5, 700);
     document.getElementById("btn-free-1").onclick = () => executeSummon("free", 1, 250);
     document.getElementById("btn-free-5").onclick = () => executeSummon("free", 5, 1100);
+    document.getElementById("history-rarity-filter").addEventListener("change", renderHistory);
     document.getElementById("btn-clear-history").onclick = () => { state.history = []; saveState(); renderHistory(); };
 
     function renderHistory() {
       const box = document.getElementById("summon-history");
-      box.innerHTML = state.history.map((h) => `<span class="px-2 py-0.5 rounded bg-black/50 border border-amber-500/25 text-amber-200">${h.rarity} · ${h.name}</span>`).join("") || `<span class="text-indigo-200/50">Sin tiradas aún.</span>`;
+      const filter = document.getElementById("history-rarity-filter")?.value || "all";
+      const items = state.history.filter((h) => filter === "all" || h.rarity === filter);
+      box.innerHTML = items.map((h) => `<span class="px-2 py-0.5 rounded bg-black/50 border border-amber-500/25 text-amber-200">${h.rarity} · ${h.name}</span>`).join("") || `<span class="text-indigo-200/50">Sin tiradas en este filtro.</span>`;
     }
 
     function getEnemyForStage(stage) {
@@ -1640,6 +1842,8 @@
     function updateBattleModeButtons() {
       const farmBtn = document.getElementById("btn-farm-repeat");
       const autoBtn = document.getElementById("btn-auto-battle");
+      const cycleSel = document.getElementById("battle-cycle-limit");
+      if (cycleSel) cycleSel.value = String(state.battleCycleLimit || 0);
       const canFarm = state.stage < (state.maxUnlockedStage || 1);
       if (farmBtn) {
         const activeFarm = Boolean(state.farmRepeat && canFarm);
@@ -1657,7 +1861,7 @@
       }
     }
 
-    function renderBattleDeck(enemyAttr = getEnemyForStage(state.stage).attr) {
+    function renderBattleDeck(enemyAttr = getEnemyForStage(state.stage).attr, charges = []) {
       const strip = document.getElementById("battle-deck-strip");
       if (!strip) return; strip.innerHTML = "";
       const deck = getActiveDeck();
@@ -1666,13 +1870,15 @@
         cell.dataset.slot = String(i);
         if (card && inv?.count) {
           const match = getFactionMultiplier(card.attr, enemyAttr);
+          const ch = Math.min(4, charges[i] || 0);
           const matchBadge = match.status === "advantage"
             ? `<span class="absolute top-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400 text-[9px] font-bold text-emerald-200 z-20 whitespace-nowrap">▲ ×1.25</span>`
             : match.status === "disadvantage"
               ? `<span class="absolute top-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-rose-950/90 border border-rose-400 text-[9px] font-bold text-rose-200 z-20 whitespace-nowrap">▼ ×0.80</span>`
               : `<span class="absolute top-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-black/75 border border-cyan-400/40 text-[9px] font-semibold text-cyan-200 z-20 whitespace-nowrap">×1.00</span>`;
+          const ultBar = `<div class="absolute bottom-0 inset-x-0 h-1.5 bg-black/85 z-20"><div class="h-full ${ch >= 4 ? "bg-amber-300" : "bg-cyan-400"}" style="width:${(ch / 4) * 100}%"></div></div>`;
           cell.className = `relative rounded-2xl overflow-hidden bg-[#0a0814] aspect-[3/4] ${getRarityGlowClasses(card.stars)} transition-shadow`;
-          cell.innerHTML = `${matchBadge}${createCardArtHtml(card, inv)}`;
+          cell.innerHTML = `${matchBadge}${createCardArtHtml(card, inv)}${ultBar}`;
         } else { cell.className = "rounded-2xl border-2 border-dashed border-cyan-500/25 bg-black/30 aspect-[3/4] flex items-center justify-center text-xs text-cyan-200/40"; cell.textContent = "—"; }
         strip.appendChild(cell);
       }
@@ -1705,12 +1911,13 @@
     function renderBattlePreview() {
       syncStageSelect(); updateBattleModeButtons();
       const e = getEnemyForStage(state.stage), t = getDeckTotals(), pHp = Math.max(1000, t.def + 4000);
-      renderBattleDeck(e.attr);
+      renderBattleDeck(e.attr, [0, 0, 0, 0, 0]);
       renderBattleFactionSummary(e.attr);
       document.getElementById("boss-alert-banner").classList.toggle("hidden", !e.isBoss);
       renderEnemyPortrait(e);
       const isFarming = Boolean(state.farmRepeat && state.stage < (state.maxUnlockedStage || 1));
-      document.getElementById("battle-mode-badge").textContent = isFarming ? `${e.modeBadge} · FARMEO` : e.modeBadge;
+      const firstClearTag = !state.clearedStages.includes(state.stage) ? " · +1ª LIMPIEZA" : "";
+      document.getElementById("battle-mode-badge").textContent = (isFarming ? `${e.modeBadge} · FARMEO` : e.modeBadge) + firstClearTag;
       document.getElementById("enemy-role-label").textContent = e.roleLabel;
       document.getElementById("battle-stage-title").textContent = e.title; document.getElementById("enemy-name").textContent = e.name;
       document.getElementById("enemy-subtitle").textContent = e.subtitle; document.getElementById("enemy-kanji").textContent = e.kanji;
@@ -1724,7 +1931,7 @@
     function stopBattle(msg, keepAuto = false) {
       if (battleTimer) clearInterval(battleTimer); battleTimer = null;
       if (autoBattleRestartTimer) { clearTimeout(autoBattleRestartTimer); autoBattleRestartTimer = null; }
-      if (!keepAuto) state.autoBattle = false;
+      if (!keepAuto) { state.autoBattle = false; cyclesCompletedThisRun = 0; }
       updateBattleModeButtons();
       clearBattleCardHighlights();
       document.getElementById("btn-cancel-battle").classList.add("hidden"); document.getElementById("btn-start-battle").disabled = false;
@@ -1732,6 +1939,7 @@
     }
 
     document.getElementById("stage-select").onchange = (e) => { state.stage = Number(e.target.value) || 1; saveState(); renderBattlePreview(); };
+    document.getElementById("battle-cycle-limit").onchange = (e) => { state.battleCycleLimit = Number(e.target.value) || 0; saveState(); };
     document.getElementById("btn-farm-repeat").onclick = () => {
       if (state.stage >= (state.maxUnlockedStage || 1) && !state.farmRepeat) {
         return showToast("Selecciona una fase ya superada para farmear", "rose");
@@ -1742,6 +1950,7 @@
     };
     document.getElementById("btn-auto-battle").onclick = () => {
       state.autoBattle = !state.autoBattle;
+      if (!state.autoBattle) cyclesCompletedThisRun = 0;
       saveState();
       updateBattleModeButtons();
       showToast(state.autoBattle ? "Combate automático activado" : "Combate automático desactivado", "cyan");
@@ -1753,9 +1962,11 @@
     document.getElementById("btn-start-battle").onclick = () => {
       const deck = getActiveDeck();
       if (battleTimer || !deck.length) return;
-      const e = getEnemyForStage(state.stage);
-      const isFarming = Boolean(state.farmRepeat && state.stage < (state.maxUnlockedStage || 1));
-      renderBattleDeck(e.attr);
+      const stageClearedNow = state.stage;
+      const e = getEnemyForStage(stageClearedNow);
+      const isFarming = Boolean(state.farmRepeat && stageClearedNow < (state.maxUnlockedStage || 1));
+      const charges = [0, 0, 0, 0, 0];
+      renderBattleDeck(e.attr, charges);
       renderBattleFactionSummary(e.attr);
       const activeSlots = deck.map((id, idx) => (getCardById(id) && getInvEntry(id).count ? idx : -1)).filter((idx) => idx >= 0);
       if (!activeSlots.length) return;
@@ -1765,10 +1976,19 @@
       const tick = () => {
         const attackerSlot = activeSlots[turnIdx % activeSlots.length], attackerId = deck[attackerSlot], attackerCard = getCardById(attackerId);
         const attackerAttr = attackerCard?.attr || "Phantom";
+        charges[attackerSlot] = Math.min(4, (charges[attackerSlot] || 0) + 1);
+        const usingUlt = charges[attackerSlot] >= 4;
+        if (usingUlt) charges[attackerSlot] = 0;
+        renderBattleDeck(e.attr, charges);
         highlightBattleCard(attackerSlot, "attack", attackerAttr);
         const pMatchup = getFactionMultiplier(attackerAttr, e.attr);
-        const pDmg = Math.max(500, Math.round((t.atk - e.def * 0.28) * (0.85 + Math.random() * 0.3) * pMatchup.mult));
+        const ultMult = usingUlt ? 1.65 : 1.0;
+        const pDmg = Math.max(500, Math.round((t.atk - e.def * 0.28) * (0.85 + Math.random() * 0.3) * pMatchup.mult * ultMult));
         eHp = Math.max(0, eHp - pDmg); state.bossDamageTotal = (state.bossDamageTotal || 0) + pDmg; playSfx("hit");
+        if (usingUlt) {
+          if (attackerAttr === "Divina") pHp = Math.min(pMax, pHp + Math.round(pMax * 0.14));
+          else if (attackerAttr === "Anima") pHp = Math.min(pMax, pHp + Math.round(pMax * 0.08));
+        }
         const gained = grantCardExp(attackerId, isFarming ? 32 : 20);
         if (gained > 0) {
           playSfx("fuse");
@@ -1783,25 +2003,38 @@
         spawnFloatingDamage(enemyCard, pDmg, pMatchup.status === "advantage" ? "advantage" : pMatchup.status === "disadvantage" ? "disadvantage" : "enemy");
         document.getElementById("enemy-hp-bar").style.width = `${(eHp / e.hp) * 100}%`; document.getElementById("enemy-hp-text").textContent = `HP ${eHp.toLocaleString()} / ${e.hp.toLocaleString()}`;
         const pTag = pMatchup.label ? ` <span class="${pMatchup.status === "advantage" ? "text-emerald-300 font-bold" : "text-slate-300"}">[${pMatchup.label}]</span>` : "";
-        log.insertAdjacentHTML("afterbegin", `<div class="p-2 rounded bg-black/40 text-cyan-100">Turno ${round}: ${attackerCard?.name || "Mazo"} (${attackerAttr}) inflige ${pDmg.toLocaleString()}${pTag}</div>`);
+        const ultTag = usingUlt ? ` <span class="text-amber-300 font-bold">★ ${attackerCard?.skill || "ULTI"}</span>` : "";
+        log.insertAdjacentHTML("afterbegin", `<div class="p-2 rounded bg-black/40 text-cyan-100">Turno ${round}: ${attackerCard?.name || "Mazo"} (${attackerAttr})${ultTag} inflige ${pDmg.toLocaleString()}${pTag}</div>`);
         if (eHp <= 0) {
           stopBattle(null, true); playSfx("win"); burstMysticParticles(36);
+          const firstClear = !state.clearedStages.includes(stageClearedNow);
+          if (firstClear) state.clearedStages.push(stageClearedNow);
+          const bonusMult = firstClear ? 1.5 : 1;
           const winExp = e.isBoss ? 90 : (isFarming ? 75 : 45);
           const leveledNames = [];
           activeSlots.forEach((slotIdx) => {
             const id = deck[slotIdx], g = grantCardExp(id, winExp);
             if (g > 0) { const invNow = getInvEntry(id); spawnLevelUpBadge(slotIdx, invNow.level); leveledNames.push(`${getCardById(id)?.name} Nv.${invNow.level}`); }
           });
-          state.coins += e.rewardCoins; state.points += e.rewardPoints; state.seals += e.rewardSeals;
+          state.coins += Math.round(e.rewardCoins * bonusMult);
+          state.points += Math.round(e.rewardPoints * bonusMult);
+          state.seals += Math.round(e.rewardSeals * bonusMult);
           if (e.isBoss && Math.random() < 0.5) state.elixirs += 1;
           if (!isFarming) {
             state.stage += 1;
             state.maxUnlockedStage = Math.max(state.maxUnlockedStage || 1, state.stage);
           }
+          cyclesCompletedThisRun += 1;
+          const limit = Number(state.battleCycleLimit || 0);
+          const reachedLimit = limit > 0 && cyclesCompletedThisRun >= limit;
+          if (reachedLimit) {
+            state.autoBattle = false;
+            cyclesCompletedThisRun = 0;
+          }
           saveState();
-          showToast(leveledNames.length ? `¡Victoria! Subieron: ${leveledNames.join(", ")}` : (isFarming ? `¡Farmeo en Fase ${state.stage} completado!` : (e.isBoss ? `¡Jefe ${e.name} derrotado!` : "¡Victoria!")), "gold");
+          showToast(reachedLimit ? `Límite de ${limit} ciclos completado` : (leveledNames.length ? `¡Victoria! Subieron: ${leveledNames.join(", ")}` : (firstClear ? `¡1ª limpieza Fase ${stageClearedNow}! Botín ×1.5` : "¡Victoria!")), "gold");
           renderAll();
-          if (state.autoBattle) {
+          if (state.autoBattle && !reachedLimit) {
             autoBattleRestartTimer = setTimeout(() => {
               if (state.autoBattle && !battleTimer) document.getElementById("btn-start-battle").click();
             }, battleSpeed === 2 ? 450 : 900);
@@ -1812,7 +2045,8 @@
         const defenderCard = getCardById(deck[defenderSlot]);
         const defenderAttr = defenderCard?.attr || "Phantom";
         const eMatchup = getFactionMultiplier(e.attr, defenderAttr);
-        const eDmg = Math.max(400, Math.round((e.atk - t.def * 0.22) * (0.85 + Math.random() * 0.25) * eMatchup.mult));
+        const shieldMult = (usingUlt && attackerAttr === "Phantom") ? 0.65 : 1.0;
+        const eDmg = Math.max(400, Math.round((e.atk - t.def * 0.22) * (0.85 + Math.random() * 0.25) * eMatchup.mult * shieldMult));
         pHp = Math.max(0, pHp - eDmg);
         const stripCells = document.getElementById("battle-deck-strip")?.children;
         setTimeout(() => { if (!battleTimer) return; highlightBattleCard(defenderSlot, "hit"); if (stripCells?.[defenderSlot]) spawnFloatingDamage(stripCells[defenderSlot], eDmg, "player"); }, battleSpeed === 2 ? 140 : 280);
@@ -1832,6 +2066,7 @@
       document.getElementById("tower-power-req").textContent = req.toLocaleString();
       document.getElementById("tower-reward-text").textContent = `${rewardCoins} ◈ · ${rewardSeals} ⛩${floor % 3 === 0 ? " · +1 ❖" : ""}`;
       document.getElementById("boss-total-damage").textContent = (state.bossDamageTotal || 0).toLocaleString();
+      renderExpeditions();
       const grid = document.getElementById("boss-hunt-grid"); grid.innerHTML = "";
       BOSS_ROSTER.forEach((b, idx) => {
         const power = 14000 + idx * 7500, card = document.createElement("div");
@@ -1880,10 +2115,11 @@
     document.getElementById("btn-shop-elixir").onclick = () => { if (state.coins < 850) return showToast("Monedas insuficientes", "rose"); state.coins -= 850; state.elixirs += 1; saveState(); renderAll(); showToast("+1 Elíixir", "gold"); };
 
     document.getElementById("btn-export-save").onclick = () => {
+      const stamp = new Date().toISOString().slice(0, 10);
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = "ayakashi_save.json"; a.click(); URL.revokeObjectURL(url);
-      showToast("Guardado exportado", "gold");
+      a.href = url; a.download = `ayakashi_save_${stamp}.json`; a.click(); URL.revokeObjectURL(url);
+      showToast(`Guardado exportado (${stamp})`, "gold");
     };
 
     document.getElementById("save-import-input").addEventListener("change", async (e) => {
@@ -1891,10 +2127,14 @@
       try {
         const imported = JSON.parse(await file.text());
         state = { ...getDefaultState(), ...imported };
-        state.bgmVolume = Math.max(0, Math.min(1, Number(state.bgmVolume ?? 0.35)));
-        state.sfxVolume = Math.max(0, Math.min(1, Number(state.sfxVolume ?? 0.6)));
-        state.claimedQuests = Array.isArray(state.claimedQuests) ? state.claimedQuests : [];
-        state.inventory = clampInventoryLevels(state.inventory);
+        state.pitySeal = Number(imported.pitySeal ?? imported.pity ?? 0);
+        state.pityFree = Number(imported.pityFree ?? imported.pity ?? 0);
+        state.clearedStages = Array.isArray(imported.clearedStages) ? imported.clearedStages : [];
+        state.expeditions = imported.expeditions && typeof imported.expeditions === "object" ? imported.expeditions : {};
+        state.bgmVolume = Math.max(0, Math.min(1, Number(imported.bgmVolume ?? 0.35)));
+        state.sfxVolume = Math.max(0, Math.min(1, Number(imported.sfxVolume ?? 0.6)));
+        state.claimedQuests = Array.isArray(imported.claimedQuests) ? imported.claimedQuests : [];
+        state.inventory = clampInventoryLevels(imported.inventory);
         saveState(); setFallbackOpen(false); renderAll();
         const activeTab = document.querySelector(".tab-btn.active")?.dataset?.tab || "summon";
         syncBgmForTab(activeTab, true);
@@ -1985,7 +2225,12 @@
       document.getElementById("currency-seals").textContent = state.seals.toLocaleString();
       document.getElementById("currency-coins").textContent = state.coins.toLocaleString();
       document.getElementById("currency-elixirs").textContent = (state.elixirs || 0).toLocaleString();
-      document.getElementById("pity-count").textContent = state.pity; document.getElementById("pity-bar").style.width = `${Math.min(100, (state.pity / 10) * 100)}%`;
+      const pSeal = Math.min(10, state.pitySeal || 0);
+      const pFree = Math.min(10, state.pityFree || 0);
+      document.getElementById("pity-seal-count").textContent = pSeal;
+      document.getElementById("pity-seal-bar").style.width = `${(pSeal / 10) * 100}%`;
+      document.getElementById("pity-free-count").textContent = pFree;
+      document.getElementById("pity-free-bar").style.width = `${(pFree / 10) * 100}%`;
       document.getElementById("tab-badge-collection").textContent = `${Object.keys(state.inventory).filter((id) => state.inventory[id]?.count).length}/${cardDatabase.length}`;
       document.getElementById("tab-badge-deck").textContent = `${getActiveDeck().length}/5`;
       document.getElementById("tab-badge-stage").textContent = `Fase ${state.stage}`;
@@ -2008,6 +2253,7 @@
       if (sfxSlider) sfxSlider.value = String(sfxPct);
       document.getElementById("bgm-volume-label").textContent = `${bgmPct}%`;
       document.getElementById("sfx-volume-label").textContent = `${sfxPct}%`;
+      updateLastSaveLabel();
       updateFullscreenUi();
       updateBattleModeButtons();
     }
@@ -2075,6 +2321,9 @@
       if (prevSlot !== undefined && prevSlot !== slot) {
         renderMarket();
         showToast("¡El Mercado rotó sus cartas de 12 horas!", "gold");
+      }
+      if (Object.keys(state.expeditions || {}).length && !document.getElementById("tab-guild").classList.contains("hidden")) {
+        renderExpeditions();
       }
     }, 1000);
 
