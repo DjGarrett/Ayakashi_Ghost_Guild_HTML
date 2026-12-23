@@ -54,6 +54,19 @@
       transition: transform 0.16s ease, filter 0.2s ease;
     }
     .crimson-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.1); }
+    .tab-btn {
+      background: linear-gradient(160deg, rgba(22, 18, 42, 0.72), rgba(10, 8, 22, 0.85));
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      color: #c7d2fe;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { border-color: rgba(247, 220, 121, 0.6); color: #fef08a; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(159, 18, 57, 0.85), rgba(212, 175, 55, 0.35));
+      border-color: #f7dc79;
+      color: #fef9c3;
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.28);
+    }
 
     .card-frame-5 {
       border: 2px solid #f7dc79;
@@ -192,15 +205,12 @@
       z-index: 10;
     }
 
-    /* Curación e indicador de objetivo activo */
     @keyframes healPulse {
       0% { transform: scale(1); filter: brightness(1); }
       40% { transform: scale(1.04); filter: brightness(1.35) saturate(1.25); }
       100% { transform: scale(1); filter: brightness(1); }
     }
-    .battle-card-heal {
-      animation: healPulse 0.55s ease;
-    }
+    .battle-card-heal { animation: healPulse 0.55s ease; }
     .fx-heal {
       outline: 2.5px solid #34d399;
       box-shadow: 0 0 26px rgba(52, 211, 153, 0.85), inset 0 0 14px rgba(16, 185, 129, 0.35);
@@ -252,9 +262,7 @@
       0%, 100% { filter: brightness(1); }
       50% { filter: brightness(1.85) drop-shadow(0 0 8px rgba(52, 211, 153, 0.95)); }
     }
-    .hp-bar-heal-flash {
-      animation: hpBarHealFlash 0.65s ease;
-    }
+    .hp-bar-heal-flash { animation: hpBarHealFlash 0.65s ease; }
 
     @keyframes dmgFloatUp {
       0% { transform: translate(-50%, 6px) scale(0.75); opacity: 0; }
@@ -689,7 +697,18 @@
         <div id="deck-slots" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
       </div>
       <div class="gold-panel rounded-2xl p-4">
-        <div class="text-xs uppercase tracking-wider text-indigo-200/80 mb-3 font-semibold">Espíritus Disponibles</div>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div class="text-xs uppercase tracking-wider text-indigo-200/80 font-semibold">Espíritus Disponibles</div>
+          <div class="flex flex-wrap gap-2">
+            <input id="deck-search-input" type="search" placeholder="Filtrar mazo por nombre..." class="w-full sm:w-64 px-3 py-1.5 rounded-xl bg-black/50 border border-amber-500/35 text-xs text-amber-100 focus:outline-none focus:border-amber-300" />
+            <select id="deck-attr-filter" class="px-3 py-1.5 rounded-xl bg-black/50 border border-cyan-500/35 text-xs text-cyan-200">
+              <option value="all">Todas las facciones</option>
+              <option value="Divina">神 Divina</option>
+              <option value="Phantom">妖 Phantom</option>
+              <option value="Anima">魂 Anima</option>
+            </select>
+          </div>
+        </div>
         <div id="deck-pool" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
       </div>
     </section>
@@ -2663,7 +2682,19 @@
         else { el.className = "rounded-xl border-2 border-dashed border-amber-500/25 bg-black/30 aspect-[3/4] flex items-center justify-center text-amber-300/40 text-xs"; el.textContent = `+ Ranura ${i + 1}`; }
         slotsEl.appendChild(el);
       }
-      cardDatabase.filter((c) => getInvEntry(c.id).count).slice(0, 80).forEach((card) => {
+
+      const deckQuery = (document.getElementById("deck-search-input")?.value || "").trim().toLowerCase();
+      const deckAttr = document.getElementById("deck-attr-filter")?.value || "all";
+      const deckCandidates = cardDatabase.filter((c) => {
+        if (!getInvEntry(c.id).count) return false;
+        if (deckAttr !== "all" && c.attr !== deckAttr) return false;
+        if (deckQuery && !c.name.toLowerCase().includes(deckQuery) && !c.attr.toLowerCase().includes(deckQuery)) return false;
+        return true;
+      });
+      if (!deckCandidates.length) {
+        poolEl.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-indigo-200/70">Sin espíritus que coincidan con el filtro.</div>`;
+      }
+      deckCandidates.slice(0, 80).forEach((card) => {
         const inv = getInvEntry(card.id), inDeck = deck.includes(card.id), btn = document.createElement("button");
         btn.className = `relative text-left ${inDeck ? "opacity-55" : "hover:-translate-y-1"}`; btn.innerHTML = createCardArtHtml(card, inv);
         btn.onclick = () => { if (inDeck) state.deckPresets[state.activePreset] = deck.filter((x) => x !== card.id); else if (deck.length < 5) deck.push(card.id); else return showToast("Máximo 5 cartas", "rose"); saveState(); renderAll(); };
@@ -3189,8 +3220,14 @@
           if (entries.length) { cardDatabase = entries.map(normalizeJsonEntry); loaded = true; document.getElementById("catalog-source-label").textContent = `character_data.json (${cardDatabase.length} cartas)`; }
         }
       } catch (err) { console.error(err); }
+      if (!cardDatabase.length) cardDatabase = [...INITIAL_CARDS];
       setFallbackOpen(!loaded);
-      if (!state.inventory[cardDatabase[0].id]) { state.inventory[cardDatabase[0].id] = { count: 1, level: 1, asc: 0, exp: 0 }; state.deckPresets[state.activePreset] = [cardDatabase[0].id]; saveState(); }
+      const baseCard = cardDatabase[0];
+      if (baseCard && !state.inventory[baseCard.id]) {
+        state.inventory[baseCard.id] = { count: 1, level: 1, asc: 0, exp: 0 };
+        if (!getActiveDeck().length) state.deckPresets[state.activePreset] = [baseCard.id];
+        saveState();
+      }
       duelRivalDeck = [];
       duelPlayerDeck = [];
       renderAll();
@@ -3215,7 +3252,7 @@
       customBgmUrls.menu = URL.createObjectURL(file);
       const activeTab = document.querySelector(".tab-btn.active")?.dataset?.tab || "summon";
       if (getZoneForTab(activeTab) === "menu") syncBgmForTab(activeTab, true);
-      showToast(`BGM Menú cargada: ${file.name}`, "cyan");
+      showToast(`BGM Menú cargado: ${file.name}`, "cyan");
     });
 
     document.getElementById("bgm-battle-input").addEventListener("change", (e) => {
@@ -3224,23 +3261,7 @@
       customBgmUrls.battle = URL.createObjectURL(file);
       const activeTab = document.querySelector(".tab-btn.active")?.dataset?.tab || "summon";
       if (getZoneForTab(activeTab) === "battle") syncBgmForTab(activeTab, true);
-      showToast(`BGM Batalla/Gremio cargada: ${file.name}`, "gold");
-    });
-
-    document.getElementById("bgm-volume-slider").addEventListener("input", (e) => {
-      const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-      state.bgmVolume = pct / 100;
-      document.getElementById("bgm-volume-label").textContent = `${pct}%`;
-      const player = document.getElementById("bgm-player");
-      if (player && state.bgmEnabled) player.volume = state.bgmVolume;
-      saveState();
-    });
-
-    document.getElementById("sfx-volume-slider").addEventListener("input", (e) => {
-      const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-      state.sfxVolume = pct / 100;
-      document.getElementById("sfx-volume-label").textContent = `${pct}%`;
-      saveState();
+      showToast(`BGM Batalla/Gremio cargado: ${file.name}`, "gold");
     });
 
     function updateHUD() {
@@ -3248,39 +3269,43 @@
       document.getElementById("currency-seals").textContent = state.seals.toLocaleString();
       document.getElementById("currency-coins").textContent = state.coins.toLocaleString();
       document.getElementById("currency-elixirs").textContent = state.elixirs.toLocaleString();
-      const pSeal = state.pitySeal || 0, pFree = state.pityFree || 0;
-      document.getElementById("pity-seal-count").textContent = pSeal; document.getElementById("pity-seal-bar").style.width = `${(pSeal / 10) * 100}%`;
-      document.getElementById("pity-free-count").textContent = pFree; document.getElementById("pity-free-bar").style.width = `${(pFree / 10) * 100}%`;
-      const owned = Object.keys(state.inventory).filter((id) => state.inventory[id]?.count).length;
-      document.getElementById("tab-badge-collection").textContent = `${owned}/${cardDatabase.length}`;
+      const pSeal = Math.min(10, state.pitySeal || 0);
+      const pFree = Math.min(10, state.pityFree || 0);
+      document.getElementById("pity-seal-count").textContent = pSeal;
+      document.getElementById("pity-seal-bar").style.width = `${(pSeal / 10) * 100}%`;
+      document.getElementById("pity-free-count").textContent = pFree;
+      document.getElementById("pity-free-bar").style.width = `${(pFree / 10) * 100}%`;
+      const ownedCount = Object.keys(state.inventory).filter((id) => state.inventory[id]?.count).length;
+      document.getElementById("tab-badge-collection").textContent = `${ownedCount}/${cardDatabase.length}`;
       document.getElementById("tab-badge-deck").textContent = `${getActiveDeck().length}/5`;
       document.getElementById("tab-badge-stage").textContent = `Fase ${state.stage}`;
-      document.getElementById("tab-badge-tower").textContent = `T${state.towerFloor || 1}`;
       document.getElementById("tab-badge-duel-wins").textContent = `${state.duelWins || 0}V`;
-      const bgmPct = Math.round((state.bgmVolume ?? 0.35) * 100);
-      const sfxPct = Math.round((state.sfxVolume ?? 0.6) * 100);
+      document.getElementById("tab-badge-tower").textContent = `T${state.towerFloor}`;
+      const bgmPct = Math.round(Math.max(0, Math.min(1, Number(state.bgmVolume ?? 0.35))) * 100);
+      const sfxPct = Math.round(Math.max(0, Math.min(1, Number(state.sfxVolume ?? 0.6))) * 100);
       const bgmSlider = document.getElementById("bgm-volume-slider");
       const sfxSlider = document.getElementById("sfx-volume-slider");
-      const bgmLabel = document.getElementById("bgm-volume-label");
-      const sfxLabel = document.getElementById("sfx-volume-label");
+      const bgmLbl = document.getElementById("bgm-volume-label");
+      const sfxLbl = document.getElementById("sfx-volume-label");
       if (bgmSlider) bgmSlider.value = String(bgmPct);
       if (sfxSlider) sfxSlider.value = String(sfxPct);
-      if (bgmLabel) bgmLabel.textContent = `${bgmPct}%`;
-      if (sfxLabel) sfxLabel.textContent = `${sfxPct}%`;
-      document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔊" : "🔇";
-      document.getElementById("sound-label").textContent = state.soundEnabled ? "SFX ON" : "SFX OFF";
-      document.getElementById("sound-icon-mobile").textContent = state.soundEnabled ? "🔊" : "🔇";
-      document.getElementById("bgm-icon").textContent = state.bgmEnabled ? "♪" : "♫";
+      if (bgmLbl) bgmLbl.textContent = `${bgmPct}%`;
+      if (sfxLbl) sfxLbl.textContent = `${sfxPct}%`;
       document.getElementById("bgm-label").textContent = state.bgmEnabled ? "BGM ON" : "BGM OFF";
-      document.getElementById("bgm-icon-mobile").textContent = state.bgmEnabled ? "♪" : "♫";
-      const specLabel = document.getElementById("spectrum-label");
-      if (specLabel) specLabel.textContent = state.spectrumEnabled !== false ? "EQ ON" : "EQ OFF";
-      updateLastSaveLabel();
+      document.getElementById("bgm-icon-mobile").textContent = state.bgmEnabled ? "♪" : "🔇";
+      const eqLabel = document.getElementById("spectrum-label");
+      if (eqLabel) eqLabel.textContent = state.spectrumEnabled !== false ? "EQ ON" : "EQ OFF";
+      document.getElementById("sound-label").textContent = state.soundEnabled ? "SFX ON" : "SFX OFF";
+      document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔊" : "🔇";
+      document.getElementById("sound-icon-mobile").textContent = state.soundEnabled ? "🔊" : "🔇";
       updateFullscreenUi();
+      updateLastSaveLabel();
       renderHeaderAvatar();
     }
 
-    function renderAll() { updateHUD(); renderHistory(); renderMarket(); renderCollection(); renderDeck(); renderBattlePreview(); renderDuelTab(); renderGuild(); }
+    function renderAll() {
+      updateHUD(); renderHistory(); renderMarket(); renderCollection(); renderDeck(); renderBattlePreview(); renderDuelTab(); renderGuild();
+    }
 
     function toggleSound() { state.soundEnabled = !state.soundEnabled; saveState(); updateHUD(); }
     function toggleBgm() {
@@ -3288,74 +3313,110 @@
       saveState();
       updateHUD();
       const activeTab = document.querySelector(".tab-btn.active")?.dataset?.tab || "summon";
-      syncBgmForTab(activeTab, true);
+      syncBgmForTab(activeTab, state.bgmEnabled);
     }
     function toggleSpectrum() {
-      state.spectrumEnabled = state.spectrumEnabled === false ? true : false;
+      state.spectrumEnabled = !(state.spectrumEnabled !== false);
       saveState();
       updateHUD();
     }
-    document.getElementById("btn-sound").onclick = toggleSound; document.getElementById("btn-sound-mobile").onclick = toggleSound;
-    document.getElementById("btn-bgm").onclick = toggleBgm; document.getElementById("btn-bgm-mobile").onclick = toggleBgm;
-    document.getElementById("btn-spectrum-toggle").onclick = toggleSpectrum;
     document.getElementById("btn-fullscreen").onclick = toggleFullscreen;
     document.getElementById("btn-fullscreen-mobile").onclick = toggleFullscreen;
-
-    document.addEventListener("keydown", (e) => {
-      const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-      if ((e.altKey && e.key.toLowerCase() === "f") || (!e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "f")) {
-        e.preventDefault();
-        toggleFullscreen();
-      } else if (e.altKey && e.key.toLowerCase() === "r") {
-        e.preventDefault();
-        const el = document.getElementById("manual-fallback");
-        if (el) el.open = !el.open;
-      }
+    document.getElementById("btn-sound").onclick = toggleSound;
+    document.getElementById("btn-sound-mobile").onclick = toggleSound;
+    document.getElementById("btn-bgm").onclick = toggleBgm;
+    document.getElementById("btn-bgm-mobile").onclick = toggleBgm;
+    document.getElementById("btn-spectrum-toggle").onclick = toggleSpectrum;
+    document.getElementById("bgm-volume-slider").addEventListener("input", (e) => {
+      const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+      state.bgmVolume = pct / 100;
+      if (pct > 0 && !state.bgmEnabled) state.bgmEnabled = true;
+      saveState();
+      updateHUD();
+      const activeTab = document.querySelector(".tab-btn.active")?.dataset?.tab || "summon";
+      syncBgmForTab(activeTab, false);
+    });
+    document.getElementById("sfx-volume-slider").addEventListener("input", (e) => {
+      const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+      state.sfxVolume = pct / 100;
+      if (pct > 0 && !state.soundEnabled) state.soundEnabled = true;
+      saveState();
+      updateHUD();
     });
 
     document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => {
-      const t = btn.dataset.tab;
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `tab-${t}`));
-      if (t === "market") renderMarket();
-      if (t === "duel") renderDuelTab();
-      if (t === "guild") renderGuild();
-      syncBgmForTab(t, false);
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+      syncBgmForTab(btn.dataset.tab, false);
+      renderAll();
     }));
-    document.querySelectorAll("[data-own]").forEach((b) => b.addEventListener("click", () => { currentOwnFilter = b.dataset.own; renderCollection(); }));
-    document.querySelectorAll("[data-filter-rarity]").forEach((b) => b.addEventListener("click", () => { currentFilterRarity = b.dataset.filterRarity; renderCollection(); }));
-    document.querySelectorAll("[data-filter-attr]").forEach((b) => b.addEventListener("click", () => { currentFilterAttr = b.dataset.filterAttr; renderCollection(); }));
+
+    document.querySelectorAll(".filter-own-btn").forEach((btn) => btn.addEventListener("click", () => {
+      currentOwnFilter = btn.dataset.own;
+      document.querySelectorAll(".filter-own-btn").forEach((b) => b.className = "filter-own-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-200/80");
+      btn.className = "filter-own-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/25 text-emerald-200";
+      renderCollection();
+    }));
+    document.querySelectorAll(".filter-rarity-btn").forEach((btn) => btn.addEventListener("click", () => {
+      currentFilterRarity = btn.dataset.filterRarity;
+      document.querySelectorAll(".filter-rarity-btn").forEach((b) => b.className = "filter-rarity-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-200/80");
+      btn.className = "filter-rarity-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/25 text-amber-200";
+      renderCollection();
+    }));
+    document.querySelectorAll(".filter-attr-btn").forEach((btn) => btn.addEventListener("click", () => {
+      currentFilterAttr = btn.dataset.filterAttr;
+      document.querySelectorAll(".filter-attr-btn").forEach((b) => b.className = "filter-attr-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-200/80");
+      btn.className = "filter-attr-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/25 text-cyan-200";
+      renderCollection();
+    }));
     ["search-input", "sort-select"].forEach((id) => document.getElementById(id).addEventListener("input", renderCollection));
+    document.getElementById("deck-search-input")?.addEventListener("input", renderDeck);
+    document.getElementById("deck-attr-filter")?.addEventListener("change", renderDeck);
+
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if ((e.altKey && (e.key === "f" || e.key === "F")) || (!isTyping && (e.key === "f" || e.key === "F"))) {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (e.altKey && (e.key === "r" || e.key === "R")) {
+        e.preventDefault();
+        const details = document.getElementById("manual-fallback");
+        if (details) details.open = !details.open;
+      }
+    });
 
     setInterval(() => {
-      const marketTabVisible = !document.getElementById("tab-market")?.classList.contains("hidden");
       const { remainingMs } = getMarketSlotInfo();
       const countdownStr = formatDurationHMS(remainingMs);
-      document.getElementById("tab-badge-market").textContent = countdownStr;
-      if (marketTabVisible) renderMarket();
+      const mEl = document.getElementById("market-countdown");
+      const tEl = document.getElementById("tab-badge-market");
+      if (mEl) mEl.textContent = countdownStr;
+      if (tEl) tEl.textContent = countdownStr;
+      if (remainingMs < 1100) renderMarket();
 
-      const duelTabVisible = !document.getElementById("tab-duel")?.classList.contains("hidden");
       const duelInfo = getDuelSlotInfo();
-      const duelCountdownEl = document.getElementById("duel-countdown");
-      if (duelCountdownEl) duelCountdownEl.textContent = formatDurationHMS(duelInfo.remainingMs);
-      if (duelTabVisible && !duelTimer) renderDuelTab();
+      const dEl = document.getElementById("duel-countdown");
+      if (dEl) dEl.textContent = formatDurationHMS(duelInfo.remainingMs);
+      if (duelInfo.remainingMs < 1100 && !duelTimer) {
+        duelRivalDeck = [];
+        renderDuelTab();
+      }
 
-      const guildTabVisible = !document.getElementById("tab-guild")?.classList.contains("hidden");
-      if (guildTabVisible) renderExpeditions();
+      if (Object.keys(state.expeditions || {}).length) renderExpeditions();
     }, 1000);
 
     document.addEventListener("pointerdown", () => {
-      if (!state.bgmEnabled) return;
       const activeTab = document.querySelector(".tab-btn.active")?.dataset?.tab || "summon";
-      const player = document.getElementById("bgm-player");
-      if (!player || player.paused) syncBgmForTab(activeTab, false);
+      syncBgmForTab(activeTab, false);
     }, { once: true });
 
     initMysticParticles();
     initBgmSpectrum();
+    renderAll();
+    syncBgmForTab("summon", false);
     loadCatalogAuto();
-    syncBgmForTab("summon", true);
   </script>
 </body>
 </html>
